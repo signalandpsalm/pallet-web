@@ -1,0 +1,71 @@
+# PalletWeb — 2D Pokémon-Style Canvas Website
+
+An interactive 2D RPG town, wilderness, coastal harbor, cloud-top observatory, and sunny Frutiger Aero eco-island built on HTML5 Canvas that functions as a normal website — plus **28 playable retro, 3D, observatory, aero & zone kiosk minigames**.
+
+## World & Scenes
+
+- **PalletWeb Town (`overworld` west, cols 0–28)**:
+  - Walk into any building door (or click the top navbar) to open clean webpage sections (`About`, `Projects`, `Skills`, `Contact`).
+  - Central cobblestone plaza with animated fountain, streetlamps, hedges, south pond with wooden bridge, signs, NPCs, and **3 Town Kiosk Minigames** (**QWEN'S TEA BARISTA**, **POST OFFICE DASH**, **BRIDGE POND HOPPER**).
+- **Whispering Wilderness (`overworld` east, cols 29–40)**:
+  - Pine groves with foreground canopies, swaying tall-grass patches, boulders, fallen logs, mushroom rings, berry bushes, drifting fireflies, a log bridge over Forest Stream, and **3 Wilderness Kiosk Minigames** (**FIREFLY CATCHER**, **TIMBER CHOPPER**, **MUSHROOM MEMORY**).
+- **Forest Clearing & Forest Arcade Hut (`overworld` cols 41–51 → `hut` interior 18×15)**:
+  - Animated campfire clearing leading to a log cabin lodge.
+  - Step inside (or click **🕹️ Arcade Hut** in the navbar) to explore the cozy interior with a stone fireplace, `Retro Kai`, live high-score board, red exit mat, and **10 playable arcade machines**:
+    1. **SERPENT 88** — Classic speed-ramping snake with bonus golden fruit.
+    2. **STAR BLASTER** — Retro alien wave shooter with UFOs & lives.
+    3. **BRICK BREAKER** — Angled-paddle brick breaker with multi-stage progression.
+    4. **FOREST RUNNER** — Endless double-jump side-scroller dodging logs & bats while collecting berries.
+    5. **GRAND PIXEL AUTO** — Top-down city driving with checkpoints, cash drops, traffic & police chases.
+    6. **SUPER PIXEL BROS** — NES-style 2D platformer with `?` blocks, Super Mushrooms, coins, pipes, enemies & flagpoles.
+    7. **TETRIS DX** — 10×20 block stacker with 7-bag randomizer, ghost piece, Hold slot & line clears.
+    8. **WINDOWS 95 PC** — Interactive Win95 desktop with Start menu, Minesweeper, MS Paint, Notepad & BSOD.
+    9. **MINECRAFT 3D** — First-person 3D WebGL voxel island with per-vertex AO, mining/building, exploding TNT, roaming 3D sheep & Day/Sunset/Night sky.
+    10. **SYNTH BEAT STAGE** — 4-lane chiptune rhythm game (`src/gameRhythm.js`) with 3 tracks, FEVER combos & accuracy grading.
+- **Starlight Harbor, Lighthouse & Fishing Pier (`overworld` south, rows 24–39)**:
+  - Walk south through the South Harbor Gate (or click **⚓ Harbor** in the navbar) to reach golden beaches, palm groves, timber boardwalks, bobbing sailboats, and gliding seagulls.
+  - Step inside **Starlight Lighthouse** (with its sweeping light beam) to read the **Dev Log & Harbor Notes** webpage and warp anywhere.
+  - Walk out onto the **Fishing Pier** tip to play **STARLIGHT FISHING** (`src/gameFishing.js`) and collect all 10 species in the persistent Fish Dex, plus **3 Harbor Kiosk Minigames** (**SEA CANNON DEFENDER**, **STARLIGHT REGATTA**, **CLAWD BEACH RUN**).
+- **Sky Observatory (`overworld` North Mountain Gate → `observatory` terrace 24×18)**:
+  - Walk north from Town Square (or click **🔭 Sky** in the navbar) to ascend to a marble terrace floating above animated clouds, framed by cherry blossom trees with drifting sakura petals.
+  - Interact with the **Global Weather Pedestal** to cycle `Clear Day`, `Golden Sunset`, `Coastal Rain`, and `Starlight Night` across outdoor scenes (`localStorage` persisted).
+  - Spin celestial chords on the **Lo-Fi Synth Jukebox**, speak with `Astronomer Nova`, enter the domed **Sky Observatory** to play **STARGAZER TELESCOPE** (`src/gameTelescope.js`), or try **3 Sky Kiosk Minigames** (**METEOR ORBIT SHIELD**, **SAKURA PETAL CATCH**, **ASTRO PINBALL**).
+- **Frutiger Aero World (`overworld` West Aero Gate → `aero` island 30×22)**:
+  - Walk west past Town Square (or click **🫧 Aero** in the navbar) to reach a sunlit crystal-water eco-island with frosted glass walkways, spinning white wind turbines, clownfish aquarium kiosks, a cascading glass fountain, swimming tropical fish, and drifting iridescent bubbles.
+  - Interact with the **Glossy Eco-Globe** to toggle the **Frutiger Aero Glass UI** theme across the website chrome, spin shimmering chords on the **Aqua Chime Stereo**, enter the **Aero Eco-Tower** showcase page, step inside the **Aqua Bubble Dome** to play **AERO BUBBLE LAB** (`src/gameAero.js`), or try **3 Aero Kiosk Minigames** (**ECO TURBINE SURGE**, **AQUA KOI GLIDE**, **GLASS PRISM MATCH-3**).
+- **AI-Chan World Lore & Cast Codex (`src/loreData.js`)**:
+  - Set in **The Latent Archipelago**, where **Gemini** and 11 canon **AI-chan** cast members (`GPT`, `Claude` & crab pet `Clawd`, `DeepSeek` & her Token Rice Bowl, `Qwen`, `GLM`, `Kimi`, `Mistral`, `Muse`, `MiniMax`, `Doubao`, `Grok`) share weather-reactive banter and cross-character references. Open **Cast & World Lore** inside **Starlight Lighthouse** or **About Cottage** to browse pixel portraits and track everyone you have met.
+
+## File Structure
+
+- `index.html` — Full-viewport `<canvas>`, website navbar, RPG dialogue box, D-pad, webpage modal, and Arcade Cabinet overlay.
+- `styles.css` — Crisp pixelated canvas rendering, website modal styling, Glossy Frutiger Aero Glass UI theme (`body.theme-aero`), Dev Log & Lore Codex layout, and neon-accented CRT arcade cabinet UI.
+- `src/loreData.js` — World lore premise, 5-zone epoch compass, 12 canon AI-chan Codex profiles, and `localStorage` met-tracker.
+- `src/affection.js` — 18-NPC 好感度 (Affection) bond tracker (`Lv.1..5`), favorite gifts, unlocked dialogue lines, and persistence.
+- `src/sprites.js` — Procedural 16×16 pixel-art atlas (town, forest, harbor, sky observatory & Frutiger Aero tiles, palm/pine/oak/sakura/aero canopies, buildings, lighthouse, observatory, dome & tower, turbines, kiosks, boats, arcade cabinets, 5 zone kiosk themes, NPCs).
+- `src/mapData.js` — Multi-scene tilemaps (`createOverworldMap`, `createForestHutMap`, `createObservatoryMap`, `createAeroMap`, `getZoneName`) including 15 `minigameSpots`.
+- `src/classes.js` — `Player` sprite animation, hitbox, and AABB collision helper.
+- `src/minigames.js` — Minigame host controller + 4 built-in `480×360` Canvas games + registry for all 28 games + `localStorage` high-score persistence.
+- `src/gamesAction.js` — `GRAND PIXEL AUTO` (`gta1`) and `SUPER PIXEL BROS` (`mario`).
+- `src/gamesRetro.js` — `TETRIS DX` (`tetris`) and `WINDOWS 95 PC` (`windows`).
+- `src/gameMinecraft.js` — First-person 3D WebGL voxel engine (`minecraft`, with Canvas 2D software fallback).
+- `src/gameRhythm.js` — **SYNTH BEAT STAGE** (`rhythm`) 4-lane chiptune rhythm game with FEVER combos & 3 selectable tracks.
+- `src/gameFishing.js` — **STARLIGHT FISHING** (`fishing`) + 10-species persistent Fish Dex.
+- `src/gameTelescope.js` — **STARGAZER TELESCOPE** (`telescope`) constellation charting & shooting-star minigame.
+- `src/gameAero.js` — **AERO BUBBLE LAB** (`aero`) glossy bubble-popping & glitch-cube dodging minigame.
+- `src/gamesTown.js` — Town Square kiosks (`teaBarista`, `mailDash`, `pondHop`).
+- `src/gamesWilderness.js` — Wilderness kiosks (`fireflyNet`, `logChop`, `berrySort`).
+- `src/gamesHarbor.js` — Starlight Harbor kiosks (`harborCannon`, `regattaSail`, `crabDodge`).
+- `src/gamesObservatory.js` — Sky Observatory kiosks (`meteorShield`, `sakuraCatch`, `gravityMaze`).
+- `src/gamesAero.js` — Frutiger Aero kiosks (`turbineBoost`, `koiStream`, `prismMatch`).
+- `src/content.js` — Website page content (`About`, `Projects`, `Skills`, `Contact`, 7-phase `Dev Log`, `Aero`).
+- `src/audio.js` — Web Audio API retro SFX (`playBubblePop`, `playNote`, `playHeartChime`) and 6-track soundtrack (`town`, `wilderness`, `arcade`, `harbor`, `lofi`, `aero`) with auto-zone switching.
+- `src/main.js` — 60 FPS multi-scene loop, scene portal transitions, music player drawer, NPC 好感度 HUD & heart particles, global weather renderer, sakura petals, aero fish/bubbles/caustics, Glass UI toggle, Y-sorted rendering, fireflies/glows, and UI wiring.
+
+## Running Locally
+
+```bash
+python -m http.server 8080 --directory poke-web
+# or
+npx serve poke-web
+```

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pallet Web — 2D RPG Interactive Website</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Full-viewport 2D RPG Canvas -->
+  <canvas id="game-canvas" aria-label="Interactive 2D RPG Town Website"></canvas>
+
+  <!-- Transition Flash / Fade Overlay -->
+  <div id="transition-overlay" class="transition-overlay" aria-hidden="true"></div>
+
+  <!-- Normal Website Top Navbar -->
+  <header class="site-header">
+    <div class="header-left">
+      <button id="brand-btn" class="brand" title="Return to Town Square">
+        <span class="brand-badge">PW</span>
+        <span class="brand-text">PalletWeb</span>
+      </button>
+      <span id="zone-indicator" class="zone-pill">Town Square</span>
+    </div>
+
+    <nav class="site-nav" aria-label="Main Navigation">
+      <button class="nav-link" data-page="about">About</button>
+      <button class="nav-link" data-page="projects">Projects</button>
+      <button class="nav-link" data-page="skills">Skills</button>
+      <button class="nav-link" data-page="contact">Contact</button>
+      <button id="nav-arcade-btn" class="nav-link nav-arcade" data-action="hut">🕹️ Arcade Hut</button>
+      <button id="nav-harbor-btn" class="nav-link nav-harbor" data-action="harbor">⚓ Harbor</button>
+      <button id="nav-sky-btn" class="nav-link nav-sky" data-action="observatory">🔭 Sky</button>
+      <button id="nav-aero-btn" class="nav-link nav-aero" data-action="aero">🫧 Aero</button>
+    </nav>
+
+    <div class="header-actions">
+      <button id="fullscreen-toggle" class="icon-btn" title="Toggle fullscreen" aria-label="Toggle fullscreen">
+        ⛶
+      </button>
+      <button id="music-toggle" class="icon-btn" title="Soundtrack & Music Player" aria-label="Music Player">
+        🎵
+      </button>
+      <button id="sound-toggle" class="icon-btn" title="Toggle retro sound effects" aria-label="Toggle sound">
+        🔇
+      </button>
+      <button id="help-toggle" class="icon-btn" title="Controls & Map Legend" aria-label="Controls">
+        ?
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Soundtrack & Music Expansion Drawer -->
+  <aside id="music-panel" class="music-panel hidden" aria-label="Soundtrack Expansion Player">
+    <div class="controls-header">
+      <div class="music-header-title">
+        <div id="music-eq" class="music-eq" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div>
+          <strong id="music-now-playing">Soundtrack Paused</strong>
+          <div id="music-zone-badge" class="music-zone-sub">Select a zone theme</div>
+        </div>
+      </div>
+      <button id="close-music" class="close-mini" aria-label="Close music player">✕</button>
+    </div>
+    <div class="music-controls-row">
+      <button id="music-prev" class="music-transport-btn" title="Previous track" aria-label="Previous track">⏮</button>
+      <button id="music-play-pause" class="music-transport-btn play" aria-label="Play or pause soundtrack">▶ Play</button>
+      <button id="music-next" class="music-transport-btn" title="Next track" aria-label="Next track">⏭</button>
+    </div>
+    <div class="music-slider-row">
+      <label for="music-volume">Vol</label>
+      <input id="music-volume" type="range" min="0" max="100" value="65" />
+      <span id="music-vol-label">65%</span>
+    </div>
+    <label class="music-auto-row">
+      <input id="music-auto-zone" type="checkbox" />
+      <span>Auto-switch music by zone</span>
+    </label>
+    <div id="music-track-list" class="music-track-grid"></div>
+    <button id="music-play-rhythm" type="button" class="primary-btn music-rhythm-btn">🥁 Play Synth Beat Stage</button>
+  </aside>
+
+  <!-- Mini Controls / Legend Card -->
+  <aside id="controls-panel" class="controls-panel hidden" aria-label="Controls and Legend">
+    <div class="controls-header">
+      <strong>How to Explore</strong>
+      <button id="close-controls" class="close-mini" aria-label="Close">✕</button>
+    </div>
+    <ul>
+      <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> — Walk around town &amp; wilderness</li>
+      <li><kbd>E</kbd> / <kbd>Space</kbd> / <kbd>Enter</kbd> — Talk, read signs, play arcade cabinets</li>
+      <li><kbd>Esc</kbd> — Close dialogue, webpage, or minigame</li>
+      <li><kbd>⛶</kbd> (top right) — Toggle full screen for the world or arcade cabinet</li>
+      <li>Walk <strong>West</strong> to <strong>Frutiger Aero</strong>, <strong>North</strong> to the <strong>Sky Observatory</strong>, <strong>East</strong> to the <strong>Arcade Hut</strong>, or <strong>South</strong> to <strong>Starlight Harbor</strong>!</li>
+      <li>Look for <strong>3 glowing minigame kiosks</strong> in every one of the 5 world zones (<strong>28 playable games</strong> total)!</li>
+    </ul>
+    <div class="legend">
+      <span class="legend-item"><i class="dot dot-red"></i> About Cottage</span>
+      <span class="legend-item"><i class="dot dot-blue"></i> Projects Lab</span>
+      <span class="legend-item"><i class="dot dot-amber"></i> Skills Dojo</span>
+      <span class="legend-item"><i class="dot dot-green"></i> Contact Post</span>
+      <span class="legend-item legend-wide"><i class="dot dot-purple"></i> Forest Arcade Hut (10 Machines)</span>
+      <span class="legend-item legend-wide"><i class="dot dot-cyan"></i> Starlight Harbor, Lighthouse &amp; Pier</span>
+      <span class="legend-item legend-wide"><i class="dot dot-indigo"></i> Sky Observatory, Weather &amp; Telescope</span>
+      <span class="legend-item legend-wide"><i class="dot dot-aqua"></i> Frutiger Aero World, Glass UI &amp; Bubble Lab</span>
+    </div>
+  </aside>
+
+  <!-- Bottom HUD Hint -->
+  <div id="hud-hint" class="hud-hint">
+    <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</span>
+    <span class="sep">•</span>
+    <span><kbd>E</kbd> / <kbd>Space</kbd> Interact</span>
+    <span class="sep">•</span>
+    <span>West: Aero • North: Sky • East: Arcade • South: Harbor</span>
+  </div>
+
+  <!-- On-screen Touch / Mouse D-Pad (Bottom Right) -->
+  <div class="dpad" aria-label="On-screen movement controls">
+    <button class="dpad-btn dpad-up" data-dir="up" aria-label="Move Up">▲</button>
+    <button class="dpad-btn dpad-left" data-dir="left" aria-label="Move Left">◀</button>
+    <button class="dpad-btn dpad-action" id="dpad-action" aria-label="Interact">A</button>
+    <button class="dpad-btn dpad-right" data-dir="right" aria-label="Move Right">▶</button>
+    <button class="dpad-btn dpad-down" data-dir="down" aria-label="Move Down">▼</button>
+  </div>
+
+  <!-- Classic RPG Dialogue Box -->
+  <section id="dialogue-box" class="dialogue-box hidden" role="dialog" aria-live="polite">
+    <div class="dialogue-speaker" id="dialogue-speaker">Guide</div>
+    <div id="dialogue-affection" class="dialogue-affection hidden">
+      <span id="dialogue-aff-rank" class="aff-rank-pill">Lv.1 知り合い</span>
+      <span id="dialogue-aff-hearts" class="aff-hearts">♡♡♡♡♡</span>
+      <div class="affection-bar"><div id="dialogue-aff-fill" class="affection-fill"></div></div>
+      <span id="dialogue-aff-pts" class="aff-pts">0/100</span>
+    </div>
+    <p class="dialogue-text" id="dialogue-text"></p>
+    <div id="dialogue-actions" class="dialogue-actions hidden">
+      <button type="button" class="bond-btn" data-bond-action="chat">💬 おしゃべり (+6)</button>
+      <button type="button" class="bond-btn" data-bond-action="gift" id="bond-gift-btn">🎁 プレゼント (+14)</button>
+      <button type="button" class="bond-btn" data-bond-action="music" id="bond-music-btn">🎵 音楽をシェア (+10)</button>
+    </div>
+    <div class="dialogue-footer">
+      <span id="dialogue-hint">Press Space / Click to continue</span>
+      <span class="dialogue-arrow">▼</span>
+    </div>
+  </section>
+
+  <!-- Normal Website Page Modal (opens when entering a building or clicking navbar) -->
+  <div id="page-backdrop" class="page-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="page-title">
+    <article class="page-modal">
+      <header class="page-modal-header">
+        <div>
+          <span id="page-kicker" class="page-kicker">LOCATION</span>
+          <h1 id="page-title" class="page-title">Page Title</h1>
+        </div>
+        <div class="page-modal-actions">
+          <button id="page-teleport-btn" class="secondary-btn hidden">Visit in Town</button>
+          <button id="page-close-btn" class="close-btn" aria-label="Close page">✕</button>
+        </div>
+      </header>
+      <div id="page-body" class="page-body"></div>
+    </article>
+  </div>
+
+  <!-- Retro Arcade Cabinet Modal (opens when interacting with a hut arcade machine) -->
+  <div id="arcade-backdrop" class="arcade-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="arcade-title">
+    <section id="arcade-cabinet-frame" class="arcade-modal">
+      <header class="arcade-header">
+        <div class="arcade-title-group">
+          <span id="arcade-subtitle" class="arcade-subtitle">ARCADE CABINET</span>
+          <h2 id="arcade-title" class="arcade-title">SERPENT 88</h2>
+        </div>
+        <div class="arcade-scores">
+          <div class="arcade-score-pill">
+            <span>SCORE</span>
+            <strong id="arcade-score">0</strong>
+          </div>
+          <div class="arcade-score-pill best">
+            <span>BEST</span>
+            <strong id="arcade-best">0</strong>
+          </div>
+        </div>
+        <div class="arcade-actions">
+          <button id="arcade-fullscreen-btn" class="arcade-btn" title="Toggle fullscreen">⛶ Fullscreen</button>
+          <button id="arcade-restart-btn" class="arcade-btn">↻ Restart</button>
+          <button id="arcade-close-btn" class="arcade-btn danger" aria-label="Exit arcade cabinet">✕ Exit</button>
+        </div>
+      </header>
+
+      <div class="arcade-screen-wrap">
+        <canvas id="arcade-canvas" width="480" height="360"></canvas>
+      </div>
+
+      <div class="arcade-footer">
+        <div class="arcade-info">
+          <span id="arcade-status" class="arcade-status">Ready!</span>
+          <span id="arcade-controls-hint" class="arcade-hint">Arrow Keys / WASD</span>
+        </div>
+        <div class="arcade-controls-bar" aria-label="On-screen arcade controls">
+          <button class="arcade-pad-btn" data-arcade-ctrl="left" aria-label="Arcade Left">◀</button>
+          <button class="arcade-pad-btn" data-arcade-ctrl="up" aria-label="Arcade Up">▲</button>
+          <button class="arcade-pad-btn" data-arcade-ctrl="down" aria-label="Arcade Down">▼</button>
+          <button class="arcade-pad-btn" data-arcade-ctrl="right" aria-label="Arcade Right">▶</button>
+          <button class="arcade-pad-btn action" data-arcade-ctrl="action" aria-label="Arcade Action">ACT</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
