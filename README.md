@@ -1,5 +1,7 @@
 # PalletWeb — 2D Pokémon-Style Canvas Website
 
+**Live Site:** https://signalandpsalm.github.io/pallet-web/
+
 An interactive 2D RPG town, wilderness, coastal harbor, cloud-top observatory, and sunny Frutiger Aero eco-island built on HTML5 Canvas that functions as a normal website — plus **28 playable retro, 3D, observatory, aero & zone kiosk minigames**.
 
 ## World & Scenes
