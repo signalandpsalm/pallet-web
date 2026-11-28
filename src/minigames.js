@@ -1,5 +1,5 @@
 // Retro Arcade Minigames Suite for PalletWeb (480x360 Canvas)
-// 28 Games: 10 Hut cabinets + 3 coastal/sky/aero landmarks + 15 Zone Kiosks (3 per zone across all 5 world zones)
+// 32 Games: 10 Hut cabinets + 4 coastal/sky/aero/cyber landmarks + 18 Zone Kiosks (3 per zone across all 6 world zones)
 
 import { EXTRA_ACTION_GAMES, createGta1Game, createMarioGame } from './gamesAction.js';
 import { EXTRA_RETRO_GAMES, createTetrisGame, createWindowsGame } from './gamesRetro.js';
@@ -13,6 +13,7 @@ import { WILDERNESS_GAMES_META, WILDERNESS_GAME_FACTORIES } from './gamesWildern
 import { HARBOR_GAMES_META, HARBOR_GAME_FACTORIES } from './gamesHarbor.js';
 import { OBSERVATORY_GAMES_META, OBSERVATORY_GAME_FACTORIES } from './gamesObservatory.js';
 import { AERO_EXTRA_GAMES_META, AERO_EXTRA_GAME_FACTORIES } from './gamesAero.js';
+import { CYBER_GAMES_META, CYBER_GAME_FACTORIES } from './gamesCyber.js';
 
 const CANVAS_W = 480;
 const CANVAS_H = 360;
@@ -63,6 +64,7 @@ export const ARCADE_GAMES = {
   ...HARBOR_GAMES_META,
   ...OBSERVATORY_GAMES_META,
   ...AERO_EXTRA_GAMES_META,
+  ...CYBER_GAMES_META,
 };
 
 const GAME_IDS = Object.keys(ARCADE_GAMES);
@@ -1734,6 +1736,7 @@ const GAME_FACTORIES = {
   ...HARBOR_GAME_FACTORIES,
   ...OBSERVATORY_GAME_FACTORIES,
   ...AERO_EXTRA_GAME_FACTORIES,
+  ...CYBER_GAME_FACTORIES,
 };
 
 function mapKeyToAction(code) {

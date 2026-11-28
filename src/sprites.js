@@ -1246,6 +1246,249 @@ function makeAeroFountain(frame = 0) {
   return canvas;
 }
 
+// ---------- CYBERPUNK TERRAIN & PROPS ----------
+
+function makeCyberVoidTile(frame = 0) {
+  const { canvas, ctx } = createCanvas(16, 16);
+  // Deep midnight rain skyline abyss
+  px(ctx, 0, 0, 16, 16, '#090414');
+  px(ctx, 0, 0, 16, 5, '#05020b');
+  px(ctx, 0, 11, 16, 5, '#120826');
+
+  // Distant dark skyscraper silhouettes
+  px(ctx, 1, 5, 4, 11, '#110a24');
+  px(ctx, 6, 3, 5, 13, '#160d2e');
+  px(ctx, 12, 6, 3, 10, '#110a24');
+
+  // Distant twinkling magenta & cyan skyscraper lights
+  px(ctx, 2, 7, 1, 1, frame === 0 ? '#ec4899' : '#22d3ee');
+  px(ctx, 3, 10, 1, 1, '#22d3ee');
+  px(ctx, 7, 5, 1, 1, frame === 0 ? '#22d3ee' : '#f472b6');
+  px(ctx, 9, 8, 1, 1, '#a855f7');
+  px(ctx, 8, 12, 1, 1, frame === 0 ? '#ec4899' : '#67e8f9');
+  px(ctx, 13, 8, 1, 1, frame === 0 ? '#67e8f9' : '#ec4899');
+
+  // Subtle diagonal rain streak
+  const ry = frame === 0 ? 2 : 9;
+  px(ctx, 4, ry, 1, 2, 'rgba(103,232,249,0.28)');
+  px(ctx, 11, (ry + 5) % 14, 1, 2, 'rgba(236,72,153,0.24)');
+  return canvas;
+}
+
+function makeCyberAsphaltTile(variant = 0) {
+  const { canvas, ctx } = createCanvas(16, 16);
+  // Wet dark charcoal asphalt
+  px(ctx, 0, 0, 16, 16, '#141724');
+  px(ctx, 1, 2, 5, 3, '#1a1e2e');
+  px(ctx, 9, 9, 5, 4, '#10121c');
+  px(ctx, 0, 15, 16, 1, '#0d0f18');
+
+  if (variant === 0) {
+    // Subtle cyan puddle reflection
+    px(ctx, 3, 6, 5, 2, '#1e293b');
+    px(ctx, 4, 6, 3, 1, '#0891b2');
+    px(ctx, 5, 7, 2, 1, '#22d3ee');
+    px(ctx, 11, 3, 2, 1, '#334155');
+  } else if (variant === 1) {
+    // Subtle magenta puddle reflection
+    px(ctx, 8, 5, 5, 2, '#1e1b2e');
+    px(ctx, 9, 5, 3, 1, '#be185d');
+    px(ctx, 10, 6, 2, 1, '#ec4899');
+    px(ctx, 2, 12, 3, 1, '#334155');
+  } else {
+    // Dual cyber neon sheen & grate detail
+    px(ctx, 2, 4, 3, 1, '#0891b2');
+    px(ctx, 3, 5, 1, 1, '#67e8f9');
+    px(ctx, 10, 11, 3, 1, '#9d174d');
+    px(ctx, 11, 12, 2, 1, '#f472b6');
+    px(ctx, 6, 9, 2, 2, '#0b0d14');
+  }
+  return canvas;
+}
+
+function makeCyberCrosswalkTile(frame = 0) {
+  const { canvas, ctx } = createCanvas(16, 16);
+  px(ctx, 0, 0, 16, 16, '#181a28');
+  // Cyber sidewalk grid border
+  px(ctx, 0, 0, 16, 1, '#312e81');
+  px(ctx, 0, 15, 16, 1, '#312e81');
+  px(ctx, 0, 0, 1, 16, '#1e1b4b');
+  px(ctx, 15, 0, 1, 16, '#1e1b4b');
+
+  // Glowing cyan/magenta crosswalk bars
+  const c1 = frame === 0 ? '#22d3ee' : '#06b6d4';
+  const c2 = frame === 0 ? '#ec4899' : '#f472b6';
+  px(ctx, 2, 3, 12, 2, c1);
+  px(ctx, 3, 3, 10, 1, '#a5f3fc');
+  px(ctx, 2, 7, 12, 2, '#334155');
+  px(ctx, 4, 7, 8, 1, '#94a3b8');
+  px(ctx, 2, 11, 12, 2, c2);
+  px(ctx, 3, 11, 10, 1, '#fbcfe8');
+  return canvas;
+}
+
+function makeCyberRailTile(frame = 0) {
+  const { canvas, ctx } = createCanvas(16, 16);
+  // Dark recessed maglev trench
+  px(ctx, 0, 0, 16, 16, '#080612');
+  px(ctx, 0, 2, 16, 12, '#0f0c24');
+  // Twin steel guide rails
+  px(ctx, 0, 3, 16, 2, '#334155');
+  px(ctx, 0, 11, 16, 2, '#334155');
+  px(ctx, 0, 4, 16, 1, '#22d3ee');
+  px(ctx, 0, 11, 16, 1, '#ec4899');
+  // Pulsing energy streaks along central magnetic coil
+  px(ctx, 0, 7, 16, 2, '#1e1b4b');
+  const shift = frame === 0 ? 0 : 7;
+  px(ctx, (1 + shift) % 13, 7, 4, 2, '#22d3ee');
+  px(ctx, (2 + shift) % 13, 7, 2, 1, '#ecfeff');
+  px(ctx, (9 + shift) % 13, 7, 3, 2, '#ec4899');
+  return canvas;
+}
+
+function makeCyberLampTile(frame = 0) {
+  const { canvas, ctx } = createCanvas(16, 16);
+  px(ctx, 5, 13, 6, 2, 'rgba(0,0,0,0.34)');
+  // Sleek dark-metal streetlamp base & post
+  px(ctx, 6, 12, 4, 2, '#1e293b');
+  px(ctx, 7, 4, 2, 9, '#334155');
+  px(ctx, 7, 4, 1, 9, '#475569');
+  // Cantilevered neon tube arm
+  px(ctx, 4, 2, 8, 2, '#0f172a');
+  px(ctx, 5, 3, 6, 2, frame === 0 ? '#22d3ee' : '#ec4899');
+  px(ctx, 6, 3, 4, 1, frame === 0 ? '#ecfeff' : '#fbcfe8');
+  px(ctx, 7, 6, 1, 4, frame === 0 ? '#ec4899' : '#22d3ee');
+  return canvas;
+}
+
+function makeCyberBillboardTile(frame = 0) {
+  const { canvas, ctx } = createCanvas(16, 16);
+  px(ctx, 2, 13, 12, 2, 'rgba(0,0,0,0.32)');
+  // Twin steel struts
+  px(ctx, 4, 11, 2, 3, '#334155');
+  px(ctx, 10, 11, 2, 3, '#334155');
+  // Holographic neon billboard frame
+  px(ctx, 1, 2, 14, 10, '#0f172a');
+  px(ctx, 2, 3, 12, 8, '#1e1b4b');
+  px(ctx, 1, 2, 14, 1, frame === 0 ? '#ec4899' : '#22d3ee');
+  px(ctx, 1, 11, 14, 1, frame === 0 ? '#22d3ee' : '#ec4899');
+  // Scanlines & neon hologram glyph
+  px(ctx, 3, 4 + frame, 10, 1, 'rgba(34,211,238,0.45)');
+  px(ctx, 3, 8 - frame, 10, 1, 'rgba(236,72,153,0.45)');
+  px(ctx, 4, 5, 4, 4, '#22d3ee');
+  px(ctx, 5, 6, 2, 2, '#ecfeff');
+  px(ctx, 9, 5, 4, 2, '#ec4899');
+  px(ctx, 9, 8, 3, 1, '#f472b6');
+  return canvas;
+}
+
+function makeCyberTerminalTile(frame = 0) {
+  const { canvas, ctx } = createCanvas(16, 16);
+  px(ctx, 3, 13, 10, 2, 'rgba(0,0,0,0.32)');
+  // Dark chrome pedestal
+  px(ctx, 4, 11, 8, 3, '#1e293b');
+  px(ctx, 5, 8, 6, 4, '#334155');
+  px(ctx, 6, 9, 4, 2, '#0f172a');
+  px(ctx, 7, 10, 2, 1, frame === 0 ? '#ec4899' : '#22d3ee');
+  // Floating cyan holoscreen
+  const bob = frame === 0 ? 0 : -1;
+  px(ctx, 3, 2 + bob, 10, 6, '#0891b2');
+  px(ctx, 4, 3 + bob, 8, 4, '#020617');
+  px(ctx, 5, 4 + bob, 5, 1, '#22d3ee');
+  px(ctx, 5, 5 + bob, 3, 1, '#a5f3fc');
+  px(ctx, 9, 4 + bob, 2, 2, frame === 0 ? '#ec4899' : '#67e8f9');
+  return canvas;
+}
+
+function makeCyberDeckTile(frame = 0) {
+  const { canvas, ctx } = createCanvas(16, 16);
+  px(ctx, 2, 13, 12, 2, 'rgba(0,0,0,0.34)');
+  // Synthwave DJ booth body
+  px(ctx, 2, 6, 12, 8, '#0f172a');
+  px(ctx, 3, 7, 10, 6, '#1e1b4b');
+  px(ctx, 2, 6, 12, 1, '#ec4899');
+  // Turntable platters on top
+  px(ctx, 3, 3, 4, 3, '#334155');
+  px(ctx, 4, 4, 2, 1, '#22d3ee');
+  px(ctx, 9, 3, 4, 3, '#334155');
+  px(ctx, 10, 4, 2, 1, '#ec4899');
+  // Animated neon VU equalizer bars on front panel
+  px(ctx, 4, frame === 0 ? 9 : 10, 1, frame === 0 ? 3 : 2, '#22d3ee');
+  px(ctx, 6, frame === 0 ? 10 : 8, 1, frame === 0 ? 2 : 4, '#ec4899');
+  px(ctx, 8, frame === 0 ? 8 : 9, 1, frame === 0 ? 4 : 3, '#a855f7');
+  px(ctx, 10, frame === 0 ? 10 : 8, 1, frame === 0 ? 2 : 4, '#22d3ee');
+  px(ctx, 11, frame === 0 ? 9 : 10, 1, frame === 0 ? 3 : 2, '#f43f5e');
+  return canvas;
+}
+
+function makeCyberVendingTile() {
+  const { canvas, ctx } = createCanvas(16, 16);
+  px(ctx, 3, 13, 10, 2, 'rgba(0,0,0,0.32)');
+  // Cyber ramen/soda vending machine chassis
+  px(ctx, 3, 1, 10, 13, '#1e293b');
+  px(ctx, 4, 2, 8, 11, '#0f172a');
+  // Neon top marquee
+  px(ctx, 4, 2, 8, 2, '#ec4899');
+  px(ctx, 5, 2, 6, 1, '#fbcfe8');
+  // Glowing soda & ramen display window
+  px(ctx, 4, 5, 6, 5, '#083344');
+  px(ctx, 5, 6, 1, 1, '#22d3ee');
+  px(ctx, 7, 6, 1, 1, '#f43f5e');
+  px(ctx, 9, 6, 1, 1, '#facc15');
+  px(ctx, 5, 8, 2, 1, '#ec4899');
+  px(ctx, 8, 8, 2, 1, '#4ade80');
+  // Coin slot & pickup tray
+  px(ctx, 11, 6, 1, 3, '#22d3ee');
+  px(ctx, 4, 11, 6, 2, '#334155');
+  return canvas;
+}
+
+function makeCyberPillarSprites() {
+  const base = createCanvas(16, 16);
+  const b = base.ctx;
+  px(b, 3, 13, 10, 3, 'rgba(0,0,0,0.35)');
+  // Dark steel neon pylon base
+  px(b, 4, 9, 8, 5, '#1e293b');
+  px(b, 5, 0, 6, 13, '#334155');
+  px(b, 6, 0, 4, 12, '#0f172a');
+  px(b, 7, 0, 2, 11, '#22d3ee');
+  px(b, 4, 11, 8, 1, '#ec4899');
+
+  const top = createCanvas(16, 16);
+  const t = top.ctx;
+  // Tall glowing neon pylon top
+  px(t, 5, 2, 6, 14, '#1e293b');
+  px(t, 6, 1, 4, 15, '#0f172a');
+  px(t, 7, 2, 2, 14, '#ec4899');
+  px(t, 5, 4, 6, 2, '#22d3ee');
+  px(t, 6, 4, 4, 1, '#ecfeff');
+  px(t, 7, 0, 2, 2, '#67e8f9');
+  return { base: base.canvas, top: top.canvas };
+}
+
+function makeCyberHolo(frame = 0) {
+  const { canvas, ctx } = createCanvas(32, 32);
+  px(ctx, 2, 26, 28, 5, 'rgba(0,0,0,0.36)');
+  // Dark steel octagonal pedestal
+  px(ctx, 4, 18, 24, 10, '#1e293b');
+  px(ctx, 6, 16, 20, 10, '#334155');
+  px(ctx, 8, 18, 16, 6, '#0f172a');
+  px(ctx, 6, 24, 20, 2, '#ec4899');
+  px(ctx, 8, 17, 16, 1, '#22d3ee');
+
+  // Glowing holographic spire monument
+  const glow = frame === 0 ? '#22d3ee' : '#ec4899';
+  const hi = frame === 0 ? '#a5f3fc' : '#fbcfe8';
+  px(ctx, 13, 5, 6, 14, '#0891b2');
+  px(ctx, 14, 3, 4, 16, glow);
+  px(ctx, 15, 2, 2, 16, hi);
+  // Orbiting holo rings
+  px(ctx, 9, frame === 0 ? 10 : 12, 14, 2, frame === 0 ? '#ec4899' : '#22d3ee');
+  px(ctx, 11, frame === 0 ? 6 : 8, 10, 1, '#ecfeff');
+  px(ctx, 10, 20, 12, 1, '#22d3ee');
+  return canvas;
+}
+
 function makeFireplace(frame = 0) {
   const { canvas, ctx } = createCanvas(32, 32);
   // Chimney stone surround (32x32)
@@ -1675,6 +1918,113 @@ function makeAeroTowerBuilding() {
   // Glossy white/aqua threshold (y=60..64)
   px(ctx, 32, 60, 16, 4, '#e0f2fe');
   px(ctx, 33, 61, 14, 2, '#ffffff');
+  return canvas;
+}
+
+// 5x4 tiles = 80x64 dark chrome club facade; door aligned at (col+2, row+3) -> x=32..48, y=42..64
+function makeCyberClubBuilding() {
+  const { canvas, ctx } = createCanvas(80, 64);
+  px(ctx, 4, 58, 72, 6, 'rgba(0,0,0,0.34)');
+
+  // Dark chrome body & roof bevel
+  px(ctx, 6, 14, 68, 46, '#0f172a');
+  px(ctx, 8, 16, 64, 42, '#1e1b4b');
+  px(ctx, 4, 11, 72, 6, '#334155');
+  px(ctx, 6, 12, 68, 3, '#1e293b');
+  px(ctx, 6, 11, 68, 1, '#ec4899');
+  px(ctx, 8, 56, 64, 3, '#334155');
+
+  // Hot-pink neon marquee sign centered at top
+  px(ctx, 18, 4, 44, 11, '#020617');
+  px(ctx, 19, 5, 42, 9, '#3b0764');
+  px(ctx, 19, 5, 42, 1, '#ec4899');
+  px(ctx, 19, 13, 42, 1, '#22d3ee');
+  // Neon pixel equalizer / marquee letters
+  px(ctx, 22, 8, 5, 3, '#f472b6');
+  px(ctx, 29, 7, 5, 4, '#ec4899');
+  px(ctx, 36, 8, 8, 3, '#22d3ee');
+  px(ctx, 46, 7, 5, 4, '#ec4899');
+  px(ctx, 53, 8, 5, 3, '#f472b6');
+
+  // Equalizer windows flanking center
+  const drawEqWindow = (wx, wy) => {
+    px(ctx, wx, wy, 16, 16, '#020617');
+    px(ctx, wx + 1, wy + 1, 14, 14, '#110a24');
+    px(ctx, wx, wy, 16, 1, '#22d3ee');
+    px(ctx, wx, wy + 15, 16, 1, '#ec4899');
+    // Equalizer bars
+    px(ctx, wx + 2, wy + 6, 2, 8, '#ec4899');
+    px(ctx, wx + 5, wy + 4, 2, 10, '#a855f7');
+    px(ctx, wx + 8, wy + 7, 2, 7, '#22d3ee');
+    px(ctx, wx + 11, wy + 3, 2, 11, '#f472b6');
+  };
+  drawEqWindow(11, 26);
+  drawEqWindow(53, 26);
+
+  // Vertical neon side accent strips
+  px(ctx, 7, 18, 2, 36, '#ec4899');
+  px(ctx, 71, 18, 2, 36, '#22d3ee');
+
+  // Pulsing magenta doorway at bottom center (x=32..48, y=40..64)
+  px(ctx, 31, 38, 18, 22, '#020617');
+  px(ctx, 32, 39, 16, 21, '#be185d');
+  px(ctx, 34, 41, 12, 19, '#ec4899');
+  px(ctx, 36, 43, 8, 16, '#f472b6');
+  px(ctx, 38, 45, 4, 12, '#fbcfe8');
+  px(ctx, 32, 60, 16, 4, '#22d3ee');
+  px(ctx, 33, 61, 14, 2, '#ec4899');
+  return canvas;
+}
+
+// 5x4 tiles = 80x64 dark-glass megatower hub; door aligned at (col+2, row+3) -> x=32..48, y=42..64
+function makeCyberCorpBuilding() {
+  const { canvas, ctx } = createCanvas(80, 64);
+  px(ctx, 4, 58, 72, 6, 'rgba(0,0,0,0.34)');
+
+  // Sleek dark-glass megatower silhouette
+  px(ctx, 12, 6, 56, 54, '#0f172a');
+  px(ctx, 14, 4, 52, 54, '#1e293b');
+  px(ctx, 6, 26, 68, 34, '#0f172a');
+  px(ctx, 8, 28, 64, 30, '#162033');
+  // Top spire crown
+  px(ctx, 26, 2, 28, 4, '#334155');
+  px(ctx, 38, 0, 4, 3, '#22d3ee');
+
+  // Dark-glass curtain wall facade with cyan reflections
+  px(ctx, 18, 10, 44, 24, '#082f49');
+  px(ctx, 20, 11, 40, 22, '#0e7490');
+  for (let i = 0; i < 6; i++) {
+    px(ctx, 22 + i * 3, 24 - i * 2, 4, 1, '#22d3ee');
+  }
+
+  // Glowing cyan holographic crest centered at top
+  px(ctx, 34, 4, 12, 10, '#020617');
+  px(ctx, 35, 5, 10, 8, '#0891b2');
+  px(ctx, 37, 7, 6, 4, '#22d3ee');
+  px(ctx, 39, 8, 2, 2, '#ecfeff');
+
+  // Vertical neon strips
+  px(ctx, 15, 12, 2, 44, '#22d3ee');
+  px(ctx, 63, 12, 2, 44, '#22d3ee');
+  px(ctx, 9, 30, 1, 26, '#ec4899');
+  px(ctx, 70, 30, 1, 26, '#ec4899');
+
+  // Lobby glass windows
+  px(ctx, 13, 40, 14, 12, '#083344');
+  px(ctx, 14, 41, 12, 10, '#06b6d4');
+  px(ctx, 15, 42, 4, 2, '#a5f3fc');
+  px(ctx, 53, 40, 14, 12, '#083344');
+  px(ctx, 54, 41, 12, 10, '#06b6d4');
+  px(ctx, 55, 42, 4, 2, '#a5f3fc');
+
+  // Bright cyan glass doorway at bottom center (x=32..48, y=40..64)
+  px(ctx, 32, 39, 16, 21, '#334155');
+  px(ctx, 33, 40, 14, 19, '#0891b2');
+  px(ctx, 34, 41, 12, 18, '#22d3ee');
+  px(ctx, 35, 42, 10, 16, '#67e8f9');
+  px(ctx, 39, 42, 2, 16, '#ecfeff');
+  px(ctx, 32, 60, 16, 4, '#22d3ee');
+  px(ctx, 33, 61, 14, 2, '#a5f3fc');
   return canvas;
 }
 
@@ -2381,6 +2731,24 @@ function makeZoneKiosk(theme) {
       px(ctx, 7, 4, 2, 2, f === 0 ? '#fef08a' : '#e0e7ff');
       px(ctx, 7, f === 0 ? 3 : 2, 1, 1, '#ffffff');
       px(ctx, f === 0 ? 6 : 9, 5, 1, 1, '#a5b4fc');
+    } else if (theme === 'cyber') {
+      // 'cyber': neon cyan/magenta holographic arcade kiosk matching kioskAero dimensions (16x20)
+      px(ctx, 3, 15, 10, 3, '#0f172a');
+      px(ctx, 4, 14, 8, 2, '#1e293b');
+      px(ctx, 5, 11, 6, 4, '#0f172a');
+      px(ctx, 6, 12, 4, 2, f === 0 ? '#ec4899' : '#22d3ee');
+      // Neon holographic visor hood
+      px(ctx, 2, 2, 12, 9, '#1e1b4b');
+      px(ctx, 3, 1, 10, 1, f === 0 ? '#22d3ee' : '#ec4899');
+      px(ctx, 2, 3, 1, 7, '#ec4899');
+      px(ctx, 13, 3, 1, 7, '#22d3ee');
+      // Holographic screen
+      px(ctx, 4, 3, 8, 7, '#020617');
+      px(ctx, 5, 4 + f, 6, 1, '#22d3ee');
+      px(ctx, 5, 6, 4, 1, '#ec4899');
+      px(ctx, 6, 8 - f, 5, 1, '#a855f7');
+      // Floating holo spark
+      px(ctx, 13, 2 + f, 2, 2, f === 0 ? '#22d3ee' : '#ec4899');
     } else {
       // 'aero': sleek white-and-cyan glossy Frutiger Aero bubble-pod terminal
       px(ctx, 3, 15, 10, 3, '#94a3b8');
@@ -2408,6 +2776,133 @@ function makeZoneKiosk(theme) {
   return frames;
 }
 
+function makeCyberNpcSheet({
+  hairMain,
+  hairHi,
+  coatMain,
+  coatDark,
+  trimPrimary,
+  trimSecondary,
+  visorColor = null,
+  hoodColor = null,
+  scarfColor = null,
+  bootColor = '#22d3ee'
+}) {
+  const dirs = ['down', 'up', 'left', 'right'];
+  const sheet = {};
+
+  for (const dir of dirs) {
+    sheet[dir] = [];
+    for (let frame = 0; frame < 2; frame++) {
+      const { canvas, ctx } = createCanvas(16, 20);
+      const bob = frame === 1 ? 1 : 0;
+
+      // Ground shadow
+      px(ctx, 3, 17, 10, 3, 'rgba(0,0,0,0.34)');
+
+      // Legs & neon boots
+      px(ctx, 4, 14, 3, 3, '#0f172a');
+      px(ctx, 9, 14, 3, 3, '#0f172a');
+      px(ctx, 4, 16, 3, 2, bootColor);
+      px(ctx, 9, 16, 3, 2, bootColor);
+      px(ctx, 4, 17, 3, 1, '#0f172a');
+      px(ctx, 9, 17, 3, 1, '#0f172a');
+
+      // Jacket / Netrunner coat torso
+      px(ctx, 3, 9 + bob, 10, 6, coatMain);
+      px(ctx, 4, 10 + bob, 8, 4, coatDark);
+      // Sleek cybernetic trim
+      px(ctx, 3, 9 + bob, 1, 6, trimPrimary);
+      px(ctx, 12, 9 + bob, 1, 6, trimSecondary);
+      px(ctx, 3, 14 + bob, 10, 1, frame === 0 ? trimPrimary : trimSecondary);
+
+      if (dir === 'down') {
+        px(ctx, 7, 10 + bob, 2, 4, trimPrimary);
+      } else if (dir === 'up') {
+        px(ctx, 5, 11 + bob, 6, 1, trimSecondary);
+      }
+
+      // Arms
+      if (dir === 'left') {
+        px(ctx, 6, 10 + bob, 3, 4, coatDark);
+        px(ctx, 6, 13 + bob, 2, 1, '#fde68a');
+      } else if (dir === 'right') {
+        px(ctx, 7, 10 + bob, 3, 4, coatDark);
+        px(ctx, 8, 13 + bob, 2, 1, '#fde68a');
+      } else {
+        px(ctx, 2, 10 + bob, 2, 4, coatMain);
+        px(ctx, 12, 10 + bob, 2, 4, coatMain);
+        px(ctx, 2, 13 + bob, 2, 1, '#fde68a');
+        px(ctx, 12, 13 + bob, 2, 1, '#fde68a');
+      }
+
+      // Optional flowing cyber scarf (Zero)
+      if (scarfColor) {
+        px(ctx, 4, 8 + bob, 8, 2, scarfColor);
+        if (dir === 'left') {
+          px(ctx, 10, 9 + bob + (frame === 1 ? 1 : 0), 4, 2, scarfColor);
+        } else if (dir === 'right') {
+          px(ctx, 2, 9 + bob + (frame === 1 ? 1 : 0), 4, 2, scarfColor);
+        } else {
+          px(ctx, 10, 9 + bob, 2, 3 + frame, scarfColor);
+        }
+      }
+
+      // Head & face
+      px(ctx, 3, 2 + bob, 10, 7, '#fde68a');
+      if (hoodColor) {
+        px(ctx, 2, 0 + bob, 12, 4, hoodColor);
+        px(ctx, 2, 2 + bob, 2, 6, hoodColor);
+        px(ctx, 12, 2 + bob, 2, 6, hoodColor);
+        if (dir === 'up') {
+          px(ctx, 2, 1 + bob, 12, 8, hoodColor);
+          px(ctx, 4, 2 + bob, 8, 1, trimPrimary);
+        }
+      }
+
+      // Hair
+      px(ctx, 3, 1 + bob, 10, 3, hairMain);
+      px(ctx, 4, 1 + bob, 5, 2, hairHi);
+      if (dir === 'down') {
+        // Asymmetric bangs
+        px(ctx, 3, 3 + bob, 3, 3, hairHi);
+        px(ctx, 11, 3 + bob, 2, 2, hairMain);
+      } else if (dir === 'up' && !hoodColor) {
+        px(ctx, 3, 2 + bob, 10, 7, hairMain);
+        px(ctx, 4, 3 + bob, 4, 4, hairHi);
+      } else if (dir === 'left') {
+        px(ctx, 7, 2 + bob, 6, 5, hairMain);
+        px(ctx, 4, 3 + bob, 2, 2, hairHi);
+      } else if (dir === 'right') {
+        px(ctx, 3, 2 + bob, 6, 5, hairMain);
+        px(ctx, 10, 3 + bob, 2, 2, hairHi);
+      }
+
+      // Eyes or glowing neon-magenta visor
+      if (visorColor && dir !== 'up') {
+        const vx = dir === 'left' ? 3 : dir === 'right' ? 6 : 4;
+        const vw = dir === 'left' || dir === 'right' ? 7 : 8;
+        px(ctx, vx, 4 + bob, vw, 2, visorColor);
+        px(ctx, vx + 1, 4 + bob, vw - 2, 1, frame === 0 ? '#fbcfe8' : '#ffffff');
+      } else if (dir === 'down') {
+        px(ctx, 5, 5 + bob, 2, 2, '#0f172a');
+        px(ctx, 9, 5 + bob, 2, 2, '#0f172a');
+        px(ctx, 5, 5 + bob, 1, 1, trimPrimary);
+        px(ctx, 9, 5 + bob, 1, 1, trimPrimary);
+      } else if (dir === 'left') {
+        px(ctx, 4, 5 + bob, 2, 2, '#0f172a');
+        px(ctx, 4, 5 + bob, 1, 1, trimPrimary);
+      } else if (dir === 'right') {
+        px(ctx, 10, 5 + bob, 2, 2, '#0f172a');
+        px(ctx, 11, 5 + bob, 1, 1, trimPrimary);
+      }
+
+      sheet[dir].push(canvas);
+    }
+  }
+  return sheet;
+}
+
 export function buildSpriteAtlas() {
   const tree = makeTreeSprites();
   const pine = makePineSprites();
@@ -2415,6 +2910,7 @@ export function buildSpriteAtlas() {
   const sakura = makeSakuraSprites();
   const aeroTree = makeAeroTreeSprites();
   const windTurbine = makeWindTurbineSprites();
+  const cyberPillar = makeCyberPillarSprites();
 
   return {
     grass: [makeGrassTile(0), makeGrassTile(1), makeGrassTile(2)],
@@ -2435,6 +2931,10 @@ export function buildSpriteAtlas() {
     aeroGrass: [makeAeroGrassTile(0), makeAeroGrassTile(1), makeAeroGrassTile(2)],
     aeroGlass: [makeAeroGlassTile(0), makeAeroGlassTile(1)],
     aeroBridge: makeAeroBridgeTile(),
+    cyberVoid: [makeCyberVoidTile(0), makeCyberVoidTile(1)],
+    cyberAsphalt: [makeCyberAsphaltTile(0), makeCyberAsphaltTile(1), makeCyberAsphaltTile(2)],
+    cyberCrosswalk: [makeCyberCrosswalkTile(0), makeCyberCrosswalkTile(1)],
+    cyberRail: [makeCyberRailTile(0), makeCyberRailTile(1)],
     sand: [makeSandTile(0), makeSandTile(1), makeSandTile(2)],
     boardwalk: makeBoardwalkTile(),
     surf: [makeSurfTile(0), makeSurfTile(1)],
@@ -2471,6 +2971,14 @@ export function buildSpriteAtlas() {
     aeroTreeCanopy: aeroTree.canopy,
     windTurbineBase: windTurbine.base,
     windTurbineTop: windTurbine.top,
+    cyberLamp: [makeCyberLampTile(0), makeCyberLampTile(1)],
+    cyberBillboard: [makeCyberBillboardTile(0), makeCyberBillboardTile(1)],
+    cyberTerminal: [makeCyberTerminalTile(0), makeCyberTerminalTile(1)],
+    cyberDeck: [makeCyberDeckTile(0), makeCyberDeckTile(1)],
+    cyberVending: makeCyberVendingTile(),
+    cyberPillarBase: cyberPillar.base,
+    cyberPillarTop: cyberPillar.top,
+    cyberHolo: [makeCyberHolo(0), makeCyberHolo(1)],
     pedestal: [makeWeatherPedestal(0), makeWeatherPedestal(1)],
     jukebox: [makeJukebox(0), makeJukebox(1)],
     aeroGlobe: [makeAeroGlobe(0), makeAeroGlobe(1)],
@@ -2519,7 +3027,9 @@ export function buildSpriteAtlas() {
       lighthouse: makeLighthouseBuilding(),
       observatory: makeObservatoryBuilding(),
       aeroDome: makeAeroDomeBuilding(),
-      aeroTower: makeAeroTowerBuilding()
+      aeroTower: makeAeroTowerBuilding(),
+      cyberClub: makeCyberClubBuilding(),
+      cyberCorp: makeCyberCorpBuilding()
     },
     arcades: {
       snake: makeArcadeCabinet('snake'),
@@ -2538,6 +3048,7 @@ export function buildSpriteAtlas() {
     kioskHarbor: makeZoneKiosk('harbor'),
     kioskSky: makeZoneKiosk('sky'),
     kioskAero: makeZoneKiosk('aero'),
+    kioskCyber: makeZoneKiosk('cyber'),
     player: makeGeminiWaifuSheet(),
     ...buildAiChanSprites(),
     npcGuide: makeCharacterSheet({
@@ -2598,6 +3109,27 @@ export function buildSpriteAtlas() {
       pants: '#0f766e',
       trimColor: '#38bdf8',
       headphones: '#f8fafc'
+    }),
+    npcVex: makeCyberNpcSheet({
+      hairMain: '#9333ea',
+      hairHi: '#e2e8f0',
+      coatMain: '#1e293b',
+      coatDark: '#0f172a',
+      trimPrimary: '#ec4899',
+      trimSecondary: '#22d3ee',
+      visorColor: '#ec4899',
+      bootColor: '#22d3ee'
+    }),
+    npcZero: makeCyberNpcSheet({
+      hairMain: '#06b6d4',
+      hairHi: '#67e8f9',
+      coatMain: '#0f172a',
+      coatDark: '#020617',
+      trimPrimary: '#22d3ee',
+      trimSecondary: '#38bdf8',
+      hoodColor: '#1e1b4b',
+      scarfColor: '#22d3ee',
+      bootColor: '#06b6d4'
     }),
     cat: makeCatSprite(),
     clawd: makeClawdSprite(),

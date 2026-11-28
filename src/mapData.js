@@ -3,6 +3,7 @@
 // 2. Forest Arcade Hut interior (18x15): Cozy log lodge with 10 playable machines
 // 3. Sky Observatory (24x18): Floating marble terrace above the clouds with Stargazer Telescope, Weather Pedestal & Jukebox
 // 4. Frutiger Aero (30x22): Sunlit eco-futurist crystal island with Aqua Bubble Dome, Aero Eco-Tower, Wind Turbines & Cascade Fountain
+// 5. Cyberpunk District (30x22): Rain-slicked Neon Sector 2077 skyline with Neon Synth Club, Cyberpunk Hub & Holo Spire
 
 const OVERWORLD_COLS = 52;
 const OVERWORLD_ROWS = 40;
@@ -16,13 +17,17 @@ const OBSERVATORY_ROWS = 18;
 const AERO_COLS = 30;
 const AERO_ROWS = 22;
 
+const CYBER_COLS = 30;
+const CYBER_ROWS = 22;
+
 // Ground tile codes:
 // 0 = meadow grass, 1 = dirt path, 2 = cobblestone, 3 = water, 4 = wood bridge,
 // 5 = forest grass, 6 = forest dirt trail, 7 = log bridge, 8 = cabin wood floor,
 // 9 = arcade carpet, 10 = cabin wall, 11 = exit mat,
 // 12 = beach sand, 13 = wooden boardwalk, 14 = shoreline surf, 15 = deep ocean,
 // 16 = cloudVoid, 17 = marbleTile, 18 = stoneSteps,
-// 19 = aeroWater, 20 = aeroGrass, 21 = aeroGlass, 22 = aeroBridge.
+// 19 = aeroWater, 20 = aeroGrass, 21 = aeroGlass, 22 = aeroBridge,
+// 23 = cyberVoid, 24 = cyberAsphalt, 25 = cyberCrosswalk, 26 = cyberRail.
 
 // Decor codes:
 // 'T' = oak tree, 'P' = pine tree, 'A' = palm tree, 'Z' = sakura tree, 'F' = fence, 'H' = hedge, 'S' = sign, 'L' = streetlamp,
@@ -30,7 +35,8 @@ const AERO_ROWS = 22;
 // 'B' = berry bush, 'W' = woodpile, 'C' = campfire, 'V' = potted plant, 'K' = bookshelf, 'Q' = scoreboard,
 // 'U' = anchor, 'X' = crate, 'O' = barrel, 'I' = bollard, 'Y' = lifebuoy,
 // 'E' = weather pedestal, 'J' = synth jukebox, 'r' = DeepSeek's Token Rice Bowl,
-// 'g' = aeroTree, 't' = windTurbine, 'b' = aeroLamp, 'k' = aeroAquarium, 'D' = aeroGlobe, 'j' = aeroStereo.
+// 'g' = aeroTree, 't' = windTurbine, 'b' = aeroLamp, 'k' = aeroAquarium, 'D' = aeroGlobe, 'j' = aeroStereo,
+// 'n' = cyberLamp, 'h' = cyberBillboard, 'p' = cyberTerminal, 'd' = cyberDeck, 'z' = cyberVending, 'u' = cyberPillar.
 
 function makeGrid(rows, cols, fillVal) {
   return Array.from({ length: rows }, () => Array(cols).fill(fillVal));
@@ -76,8 +82,11 @@ export function createOverworldMap() {
       placeDecor(0, r, 'T');
       placeDecor(1, r, 'T');
     }
-    placeDecor(OVERWORLD_COLS - 2, r, 'P');
-    placeDecor(OVERWORLD_COLS - 1, r, 'P');
+    // Open Far-East Cyber Gate at cols 50..51, rows 12..13
+    if (r !== 12 && r !== 13) {
+      placeDecor(OVERWORLD_COLS - 2, r, 'P');
+      placeDecor(OVERWORLD_COLS - 1, r, 'P');
+    }
   }
 
   // Southern border at rows 24..25 with South Harbor Gate (cols 14..17), Forest Stream (col 36), & Lighthouse headland (cols 5..8)
@@ -152,6 +161,11 @@ export function createOverworldMap() {
   // Forest Clearing dirt around campfire & Forest Hut porch
   fillRect(ground, 43, 10, 5, 6, 6);
   fillRect(ground, 44, 9, 3, 2, 6);
+
+  // Far-East Cyber Gate dirt trail & glowing neon crosswalk (cols 48..51, rows 12..13)
+  fillRect(ground, 48, 12, 2, 2, 6);
+  fillRect(ground, 50, 12, 2, 2, 25);
+  fillRect(collisions, 48, 12, 4, 2, false);
 
   // Tall Grass patches (walkable!)
   fillRect(tallGrass, 30, 4, 4, 4, true);
@@ -470,6 +484,15 @@ export function createOverworldMap() {
         'Welcome to Starlight Harbor! Stroll down the Fishing Pier and press E at the tip to cast a line.',
         'Speak with Captain Marina nearby to inspect your FishDex catch log.'
       ]
+    },
+    {
+      col: 49,
+      row: 11,
+      speaker: 'CYBER GATE',
+      lines: [
+        'East Gate -> Cyberpunk District (Neon Sector 2077)!',
+        'Step onto the glowing neon crosswalk to jack into the rain-slicked skyline, Synth Club, and 4 new cyber minigames.'
+      ]
     }
   ];
 
@@ -736,6 +759,17 @@ export function createOverworldMap() {
       targetRow: 11.0,
       targetDir: 'left',
       label: 'Enter Frutiger Aero World'
+    },
+    {
+      col: 51,
+      row: 12,
+      w: 1,
+      h: 2,
+      targetScene: 'cyber',
+      targetCol: 2.5,
+      targetRow: 11.0,
+      targetDir: 'right',
+      label: 'Enter Cyberpunk District'
     }
   ];
 
@@ -1266,10 +1300,241 @@ export function createAeroMap() {
   };
 }
 
+export function createCyberMap() {
+  // Base filled with cyberVoid (23, blocked)
+  const ground = makeGrid(CYBER_ROWS, CYBER_COLS, 23);
+  const decor = makeGrid(CYBER_ROWS, CYBER_COLS, null);
+  const tallGrass = makeGrid(CYBER_ROWS, CYBER_COLS, false);
+  const collisions = makeGrid(CYBER_ROWS, CYBER_COLS, true);
+
+  const placeDecor = (c, r, code, solid = true) => {
+    if (r < 0 || r >= CYBER_ROWS || c < 0 || c >= CYBER_COLS) return;
+    decor[r][c] = code;
+    if (solid) collisions[r][c] = true;
+  };
+
+  // Main cyber deck: wet asphalt cyberAsphalt (24, walkable) at cols 3..26, rows 2..19
+  fillRect(ground, 3, 2, 24, 18, 24);
+  fillRect(collisions, 3, 2, 24, 18, false);
+
+  // Indented corners restored to cyberVoid (23, blocked)
+  const cornerVoid = [
+    [3, 2], [4, 2], [25, 2], [26, 2],
+    [3, 19], [4, 19], [25, 19], [26, 19]
+  ];
+  for (const [c, r] of cornerVoid) {
+    ground[r][c] = 23;
+    collisions[r][c] = true;
+  }
+
+  // West crosswalk entrance bridge (cols 0..3, rows 10..12, cyberCrosswalk 25, walkable)
+  fillRect(ground, 0, 10, 4, 3, 25);
+  fillRect(collisions, 0, 10, 4, 3, false);
+
+  // Central neon plaza, west boulevard, and north building avenues (25, walkable)
+  fillRect(ground, 11, 9, 8, 5, 25);
+  fillRect(ground, 4, 10, 7, 3, 25);
+  fillRect(ground, 7, 7, 2, 4, 25);
+  fillRect(ground, 21, 7, 2, 4, 25);
+
+  // South maglev rail trench (cols 19..24, rows 14..17, cyberRail 26, blocked) + walkable 25 overpass bridge (cols 21..22, rows 14..17)
+  fillRect(ground, 19, 14, 6, 4, 26);
+  fillRect(collisions, 19, 14, 6, 4, true);
+  fillRect(ground, 21, 14, 2, 4, 25);
+  fillRect(collisions, 21, 14, 2, 4, false);
+
+  // Buildings (5x4 each, solid except doorCol/doorRow)
+  const buildings = [
+    {
+      id: 'cyberClub',
+      name: 'Neon Synth Club',
+      badge: 'NEON RUNNER',
+      color: '#ec4899',
+      arcadeId: 'cyberRunner',
+      col: 5,
+      row: 3,
+      w: 5,
+      h: 4,
+      doorCol: 7,
+      doorRow: 6,
+      spawnCol: 7,
+      spawnRow: 7.3,
+      prompt: '[E] Enter Neon Synth Club (NEON CYBER RUNNER)'
+    },
+    {
+      id: 'cyberCorp',
+      pageId: 'cyber',
+      name: 'Cyberpunk Hub',
+      badge: 'NEON 2077',
+      color: '#22d3ee',
+      col: 19,
+      row: 3,
+      w: 5,
+      h: 4,
+      doorCol: 21,
+      doorRow: 6,
+      spawnCol: 21,
+      spawnRow: 7.3,
+      prompt: '[E] Enter Cyberpunk Hub (Neon Sector 2077)'
+    }
+  ];
+
+  for (const b of buildings) {
+    for (let r = b.row; r < b.row + b.h; r++) {
+      for (let c = b.col; c < b.col + b.w; c++) {
+        if (r === b.doorRow && c === b.doorCol) continue;
+        collisions[r][c] = true;
+      }
+    }
+  }
+
+  // Central Holographic Spire landmark (2x2 solid)
+  const landmarks = {
+    cyberHolo: { col: 14, row: 10, w: 2, h: 2 }
+  };
+  fillRect(collisions, landmarks.cyberHolo.col, landmarks.cyberHolo.row, 2, 2, true);
+
+  // Neon pylons ('u')
+  const cyberPylons = [
+    [4, 7], [4, 14], [11, 4], [18, 4], [25, 7],
+    [25, 13], [5, 18], [12, 18], [17, 18], [25, 17]
+  ];
+  for (const [c, r] of cyberPylons) placeDecor(c, r, 'u', true);
+
+  // Neon streetlamps ('n')
+  const cyberLamps = [
+    [11, 9], [18, 9], [11, 13], [18, 13],
+    [5, 9], [5, 13], [20, 13], [23, 13]
+  ];
+  for (const [c, r] of cyberLamps) placeDecor(c, r, 'n', true);
+
+  // Holographic neon billboards ('h')
+  const cyberBillboards = [[11, 8], [18, 8], [6, 16]];
+  for (const [c, r] of cyberBillboards) placeDecor(c, r, 'h', true);
+
+  // Cyber ramen/soda vending machines ('z')
+  placeDecor(13, 5, 'z', true);
+  placeDecor(24, 10, 'z', true);
+
+  // Neon UI Overclock Terminal ('p') & Synthwave DJ Deck ('d')
+  placeDecor(10, 12, 'p', true);
+  placeDecor(19, 12, 'd', true);
+
+  // Interactive Signs ('S')
+  const signs = [
+    {
+      col: 4,
+      row: 9,
+      speaker: 'NEON SECTOR 2077',
+      lines: [
+        'Welcome to Cyberpunk District (Neon Sector 2077) — rain-slicked asphalt, holographic spires, and maglev rails.',
+        'Head north to Neon Synth Club or Cyberpunk Hub, or test your skills at the 3 neon kiosks!'
+      ]
+    },
+    {
+      col: 10,
+      row: 7,
+      speaker: 'NEON SYNTH CLUB',
+      lines: [
+        'Neon Synth Club — Step through the pulsing magenta doorway to jack into Neon Cyber Runner!',
+        'Tune the UI Overclock Terminal or drop synthwave beats at the DJ Deck in the central plaza.'
+      ]
+    }
+  ];
+  for (const s of signs) placeDecor(s.col, s.row, 'S', true);
+
+  // 3 Cyber Minigame Kiosks (solid collisions)
+  const minigameSpots = [
+    { id: 'netBreach', name: 'NETRUNNER BREACH', shortLabel: 'BREACH', zone: 'Cyberpunk District', spriteKey: 'kioskCyber', color: '#22d3ee', col: 15, row: 5 },
+    { id: 'hoverDrift', name: 'HOVERCAR DRIFT', shortLabel: 'HOVERCAR', spriteKey: 'kioskCyber', color: '#f43f5e', col: 8, row: 15 },
+    { id: 'droneZap', name: 'ROOFTOP DRONE ZAP', shortLabel: 'DRONE ZAP', spriteKey: 'kioskCyber', color: '#a855f7', col: 15, row: 16 }
+  ];
+  for (const spot of minigameSpots) {
+    collisions[spot.row][spot.col] = true;
+  }
+
+  // 2 Cyberpunk NPCs (not in collisions)
+  const npcs = [
+    {
+      id: 'vex',
+      name: 'Vex',
+      spriteKey: 'npcVex',
+      tagColor: '#ec4899',
+      col: 6,
+      row: 11,
+      dir: 'left',
+      lines: [
+        'Jacked into Neon Sector 2077, Gemini? Watch your step on the wet asphalt—the synth bass hits hard around here!',
+        'Hit Neon Synth Club up north for Neon Cyber Runner, or grab a neon ramen from the vending machine before your next run.'
+      ],
+      weatherLines: {
+        sunset: 'Chrome skyline reflections go straight gold-and-magenta at sunset—prime hour for rooftop sprints.',
+        rain: 'Neon rain makes every puddle in the plaza glow twice as bright. Best weather in the Sector!',
+        night: 'Midnight blackout? Never in 2077—the billboards and DJ deck keep the skyline burning till dawn.'
+      }
+    },
+    {
+      id: 'zero',
+      name: 'Zero',
+      spriteKey: 'npcZero',
+      tagColor: '#22d3ee',
+      col: 17,
+      row: 13,
+      dir: 'down',
+      lines: [
+        'Keep your signal low and your reflexes sharp. The maglev trench south runs straight through the district.',
+        'Overclock the terminal west of the Holo Spire if you want the UI running in full cyber-neon, or challenge the Netrunner Breach kiosk north.'
+      ],
+      weatherLines: {
+        sunset: 'Even through amber dusk smog, the encrypted data streams above the Holo Spire stay crystal clear.',
+        rain: 'Acid drizzle scrambles casual scanners—perfect cover for a quiet netrunner stroll.',
+        night: 'Deep night is when the city grid speaks clearest. Listen to the synthwave pulse along the rail.'
+      }
+    }
+  ];
+
+  const portals = [
+    {
+      col: 0,
+      row: 10,
+      w: 1,
+      h: 3,
+      targetScene: 'overworld',
+      targetCol: 48.5,
+      targetRow: 12.5,
+      targetDir: 'left',
+      label: 'Return to Forest Clearing'
+    }
+  ];
+
+  return {
+    id: 'cyber',
+    cols: CYBER_COLS,
+    rows: CYBER_ROWS,
+    bgColor: '#090414',
+    ground,
+    decor,
+    tallGrass,
+    collisions,
+    buildings,
+    portals,
+    signs,
+    npcs,
+    landmarks,
+    fishingSpots: [],
+    minigameSpots,
+    spawn: { col: 3.5, row: 11.0 },
+    cyberTerminal: { col: 10, row: 12 },
+    cyberDeck: { col: 19, row: 12 },
+    cyberAtmosphere: true
+  };
+}
+
 export function getZoneName(sceneId, col, row) {
   if (sceneId === 'hut') return 'Forest Arcade Hut';
   if (sceneId === 'observatory') return 'Sky Observatory';
   if (sceneId === 'aero') return 'Frutiger Aero';
+  if (sceneId === 'cyber') return 'Cyberpunk District';
 
   if (row >= 25) {
     if (col >= 14 && col <= 17 && row >= 30) return 'Fishing Pier';

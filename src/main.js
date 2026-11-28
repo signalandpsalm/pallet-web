@@ -4,6 +4,7 @@ import {
   createForestHutMap,
   createObservatoryMap,
   createAeroMap,
+  createCyberMap,
   getZoneName
 } from './mapData.js';
 import { Player, rectsOverlap } from './classes.js';
@@ -29,6 +30,7 @@ const navArcadeBtn = document.getElementById('nav-arcade-btn');
 const navHarborBtn = document.getElementById('nav-harbor-btn');
 const navSkyBtn = document.getElementById('nav-sky-btn');
 const navAeroBtn = document.getElementById('nav-aero-btn');
+const navCyberBtn = document.getElementById('nav-cyber-btn');
 const fullscreenToggle = document.getElementById('fullscreen-toggle');
 const musicToggle = document.getElementById('music-toggle');
 const soundToggle = document.getElementById('sound-toggle');
@@ -88,7 +90,8 @@ const scenes = {
   overworld: createOverworldMap(),
   hut: createForestHutMap(),
   observatory: createObservatoryMap(),
-  aero: createAeroMap()
+  aero: createAeroMap(),
+  cyber: createCyberMap()
 };
 let currentScene = scenes.overworld;
 let staticBoundaries = [];
@@ -170,6 +173,29 @@ const aeroBubbles = Array.from({ length: 26 }, (_, i) => ({
   phase: i * 0.75
 }));
 
+// Ambient neon rain, rising sparks & distant hovercar tail-lights in Cyberpunk District
+const cyberRain = Array.from({ length: 64 }, (_, i) => ({
+  seedX: (i * 113) % 1440,
+  seedY: (i * 71) % 1056,
+  speed: 380 + (i % 4) * 55,
+  color: i % 3 === 0 ? 'rgba(236, 72, 153, 0.42)' : 'rgba(34, 211, 238, 0.44)'
+}));
+
+const cyberSparks = Array.from({ length: 20 }, (_, i) => ({
+  seedX: (i * 157 + 90) % 1440,
+  seedY: (i * 93) % 1056,
+  speedY: 24 + (i % 3) * 8,
+  phase: i * 0.85,
+  color: i % 2 === 0 ? 'rgba(236, 72, 153, 0.78)' : 'rgba(34, 211, 238, 0.82)'
+}));
+
+const cyberTraffic = Array.from({ length: 5 }, (_, i) => ({
+  row: i < 2 ? 0.8 + i * 0.6 : 20.4 + (i - 2) * 0.55,
+  speed: (i % 2 === 0 ? 1 : -1) * (135 + i * 28),
+  phase: i * 240,
+  color: i % 2 === 0 ? '#ec4899' : '#22d3ee'
+}));
+
 // Ambient raindrops for global Rain weather mode
 const rainDrops = Array.from({ length: 70 }, (_, i) => ({
   seedX: (i * 97) % 1600,
@@ -207,8 +233,9 @@ function cycleWeather() {
   return currentWeather;
 }
 
-// Global Frutiger Aero Glass UI Mode (persisted in localStorage)
+// Global UI Theme Modes (Frutiger Aero Glass & Cyberpunk Neon, mutually exclusive)
 const AERO_UI_STORAGE_KEY = 'palletweb_aero_ui';
+const CYBER_UI_STORAGE_KEY = 'palletweb_cyber_ui';
 let aeroUiEnabled = (() => {
   try {
     return localStorage.getItem(AERO_UI_STORAGE_KEY) === 'true';
@@ -216,23 +243,48 @@ let aeroUiEnabled = (() => {
     return false;
   }
 })();
+let cyberUiEnabled = (() => {
+  try {
+    return localStorage.getItem(CYBER_UI_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+})();
+if (cyberUiEnabled && aeroUiEnabled) {
+  aeroUiEnabled = false;
+}
 
-function syncAeroTheme() {
+function syncUiThemes() {
   if (typeof document !== 'undefined' && document.body) {
     document.body.classList.toggle('theme-aero', aeroUiEnabled);
+    document.body.classList.toggle('theme-cyber', cyberUiEnabled);
   }
 }
-syncAeroTheme();
+syncUiThemes();
 
-function toggleAeroUi() {
-  aeroUiEnabled = !aeroUiEnabled;
-  syncAeroTheme();
+function persistUiThemes() {
   try {
     localStorage.setItem(AERO_UI_STORAGE_KEY, String(aeroUiEnabled));
+    localStorage.setItem(CYBER_UI_STORAGE_KEY, String(cyberUiEnabled));
   } catch {
     // ignore storage errors
   }
+}
+
+function toggleAeroUi() {
+  aeroUiEnabled = !aeroUiEnabled;
+  if (aeroUiEnabled) cyberUiEnabled = false;
+  syncUiThemes();
+  persistUiThemes();
   return aeroUiEnabled;
+}
+
+function toggleCyberUi() {
+  cyberUiEnabled = !cyberUiEnabled;
+  if (cyberUiEnabled) aeroUiEnabled = false;
+  syncUiThemes();
+  persistUiThemes();
+  return cyberUiEnabled;
 }
 
 // ---------- GAME STATE ----------
@@ -295,6 +347,7 @@ function updateNavHighlight() {
   );
   navSkyBtn?.classList.toggle('active', !activePageId && currentScene.id === 'observatory');
   navAeroBtn?.classList.toggle('active', !activePageId && currentScene.id === 'aero');
+  navCyberBtn?.classList.toggle('active', !activePageId && currentScene.id === 'cyber');
 }
 
 function switchScene(targetSceneId, targetCol, targetRow, targetDir = 'down') {
@@ -666,10 +719,11 @@ function openPage(pageId, { viaDoor = false, initialTab = 'build' } = {}) {
       `AI-Chans Met: ${metList.length}/${AI_CHAN_CODEX.length}`,
       `NPC 好感度: ${affSummary.bondedCount}/${affSummary.npcCount} Bonded`,
       `Sky Weather: ${WEATHER_LABELS[currentWeather]}`,
-      `UI Theme: ${aeroUiEnabled ? 'Aero Glass' : 'Classic Dark'}`,
+      `UI Theme: ${cyberUiEnabled ? 'Cyber Neon' : aeroUiEnabled ? 'Aero Glass' : 'Classic Dark'}`,
       `Music: ${audio.isMusicPlaying() ? `${(activeTrack || 'lofi').toUpperCase()} ♪` : 'Paused'}`,
       `Fish Dex: ${dex.caughtIds.length}/${dex.speciesCount}`,
       `Synth Beat Best: ${scores.rhythm}`,
+      `Cyber Runner Best: ${scores.cyberRunner}`,
       `Aero Bubble Lab Best: ${scores.aero}`,
       `Telescope Best: ${scores.telescope}`,
       `Fishing Best: ${scores.fishing}`,
@@ -694,6 +748,9 @@ function openPage(pageId, { viaDoor = false, initialTab = 'build' } = {}) {
         } else if (dest === 'aero') {
           const as = scenes.aero.spawn || { col: 25.5, row: 11.0 };
           switchScene('aero', as.col, as.row, 'left');
+        } else if (dest === 'cyber') {
+          const cs = scenes.cyber.spawn || { col: 3.5, row: 11.0 };
+          switchScene('cyber', cs.col, cs.row, 'right');
         } else if (dest === 'harbor') {
           const hs = scenes.overworld.harborSpawn || { col: 15.5, row: 28.5 };
           if (currentScene.id !== 'overworld') {
@@ -764,6 +821,28 @@ function openPage(pageId, { viaDoor = false, initialTab = 'build' } = {}) {
     });
   }
 
+  const cyberThemeBtn = document.getElementById('cyber-theme-toggle-btn');
+  if (cyberThemeBtn) {
+    cyberThemeBtn.textContent = cyberUiEnabled
+      ? '⚡ Cyber Neon UI: ON (Switch to Dark)'
+      : '⚡ Toggle Cyberpunk Neon UI';
+    cyberThemeBtn.addEventListener('click', () => {
+      const next = toggleCyberUi();
+      audio.playCyberZap();
+      cyberThemeBtn.textContent = next
+        ? '⚡ Cyber Neon UI: ON (Switch to Dark)'
+        : '⚡ Toggle Cyberpunk Neon UI';
+    });
+  }
+
+  const cyberGameBtn = document.getElementById('cyber-launch-game-btn');
+  if (cyberGameBtn) {
+    cyberGameBtn.addEventListener('click', () => {
+      closePage();
+      openArcade({ id: 'cyberRunner', name: 'NEON CYBER RUNNER' });
+    });
+  }
+
   pageBackdrop.classList.remove('hidden');
 }
 
@@ -817,7 +896,7 @@ function triggerDoorTransition(building) {
 }
 
 function teleportToBuilding(pageId) {
-  for (const sceneId of ['overworld', 'aero']) {
+  for (const sceneId of ['overworld', 'aero', 'cyber']) {
     const targetBuilding = scenes[sceneId]?.buildings.find(
       (item) => item.id === pageId || item.pageId === pageId
     );
@@ -867,7 +946,7 @@ function openArcade(cabinet, { fromBuildingId = null } = {}) {
   arcadeBestEl.textContent = String(getHighScore(cabinet.id));
   arcadeStatusEl.textContent = meta.description;
   arcadeCanvas.style.cursor =
-    cabinet.id === 'minecraft' || cabinet.id === 'telescope'
+    cabinet.id === 'minecraft' || cabinet.id === 'telescope' || cabinet.id === 'droneZap'
       ? 'crosshair'
       : cabinet.id === 'windows'
       ? 'default'
@@ -1142,6 +1221,7 @@ function getRecommendedTrackForZone(sceneId, col, row) {
   if (sceneId === 'hut') return 'arcade';
   if (sceneId === 'observatory') return 'lofi';
   if (sceneId === 'aero') return 'aero';
+  if (sceneId === 'cyber') return 'cyber';
   if (row >= 25) return 'harbor';
   if (col >= 29) return 'wilderness';
   return 'town';
@@ -1160,7 +1240,7 @@ function syncMusicUi() {
   }
   if (musicZoneBadge) {
     musicZoneBadge.textContent =
-      playing && track ? `${track.zone} • ${track.bpm} BPM` : '6 zone themes ready';
+      playing && track ? `${track.zone} • ${track.bpm} BPM` : '7 zone themes ready';
   }
   if (musicPlayPauseBtn) {
     musicPlayPauseBtn.textContent = playing ? '⏸ Pause' : '▶ Play';
@@ -1306,6 +1386,27 @@ function interactAeroStereo() {
   ]);
 }
 
+function interactCyberTerminal() {
+  const enabled = toggleCyberUi();
+  audio.playCyberZap();
+  startDialogue('NEON UI TERMINAL', [
+    enabled
+      ? 'Cyberpunk Neon UI enabled! Obsidian holo-glass and cyan/magenta chrome now overclock the entire interface.'
+      : 'Classic Dark UI restored. Jack back into this terminal anytime to re-enable Cyberpunk Neon mode!'
+  ]);
+}
+
+function interactCyberDeck() {
+  const playing = audio.toggleMusic('cyber');
+  syncMusicUi();
+  audio.playCyberZap();
+  startDialogue('SYNTHWAVE DJ DECK', [
+    playing
+      ? 'Now playing: Neon Overdrive (124 BPM, Cm - Ab - Bb - Gm). Let the rain-slicked synth bass roll!'
+      : 'Synthwave DJ Deck paused. Jack back in anytime to drop Neon Overdrive.'
+  ]);
+}
+
 navHarborBtn?.addEventListener('click', () => {
   const hs = scenes.overworld.harborSpawn || { col: 15.5, row: 28.5 };
   if (currentScene.id !== 'overworld') {
@@ -1355,6 +1456,23 @@ navAeroBtn?.addEventListener('click', () => {
   updateZoneLabel();
   updateNavHighlight();
   audio.playBubblePop();
+});
+
+navCyberBtn?.addEventListener('click', () => {
+  const cs = scenes.cyber.spawn || { col: 3.5, row: 11.0 };
+  if (currentScene.id !== 'cyber') {
+    switchScene('cyber', cs.col, cs.row, 'right');
+    return;
+  }
+  closePage();
+  closeDialogue();
+  closeArcade();
+  player.x = cs.col * TILE_SIZE;
+  player.y = cs.row * TILE_SIZE - 16;
+  player.dir = 'right';
+  updateZoneLabel();
+  updateNavHighlight();
+  audio.playCyberZap();
 });
 
 brandBtn.addEventListener('click', teleportToSquare);
@@ -1487,6 +1605,26 @@ canvas.addEventListener('click', (e) => {
     const sy = st.row * TILE_SIZE;
     if (wx >= sx && wx <= sx + TILE_SIZE && wy >= sy && wy <= sy + TILE_SIZE) {
       interactAeroStereo();
+      return;
+    }
+  }
+
+  // Clicked Neon UI Terminal or Synthwave DJ Deck (Cyberpunk District)?
+  if (currentScene.cyberTerminal) {
+    const ct = currentScene.cyberTerminal;
+    const tx = ct.col * TILE_SIZE;
+    const ty = ct.row * TILE_SIZE;
+    if (wx >= tx && wx <= tx + TILE_SIZE && wy >= ty && wy <= ty + TILE_SIZE) {
+      interactCyberTerminal();
+      return;
+    }
+  }
+  if (currentScene.cyberDeck) {
+    const cd = currentScene.cyberDeck;
+    const dx = cd.col * TILE_SIZE;
+    const dy = cd.row * TILE_SIZE;
+    if (wx >= dx && wx <= dx + TILE_SIZE && wy >= dy && wy <= dy + TILE_SIZE) {
+      interactCyberDeck();
       return;
     }
   }
@@ -1644,6 +1782,37 @@ function findNearbyInteractable() {
         x: cx,
         y: st.row * TILE_SIZE - 14,
         onInteract: interactAeroStereo
+      };
+    }
+  }
+
+  // Neon UI Terminal (Cyberpunk District)
+  if (currentScene.cyberTerminal) {
+    const ct = currentScene.cyberTerminal;
+    const cx = ct.col * TILE_SIZE + TILE_SIZE / 2;
+    const cy = ct.row * TILE_SIZE + TILE_SIZE / 2;
+    if (Math.hypot(pt.x - cx, pt.y - cy) < 44 || Math.hypot(pxCenter - cx, pyCenter - cy) < 54) {
+      return {
+        label: `[E] Toggle Cyber Neon UI (${cyberUiEnabled ? 'ON' : 'OFF'})`,
+        x: cx,
+        y: ct.row * TILE_SIZE - 14,
+        onInteract: interactCyberTerminal
+      };
+    }
+  }
+
+  // Synthwave DJ Deck (Cyberpunk District)
+  if (currentScene.cyberDeck) {
+    const cd = currentScene.cyberDeck;
+    const cx = cd.col * TILE_SIZE + TILE_SIZE / 2;
+    const cy = cd.row * TILE_SIZE + TILE_SIZE / 2;
+    if (Math.hypot(pt.x - cx, pt.y - cy) < 44 || Math.hypot(pxCenter - cx, pyCenter - cy) < 54) {
+      const cyberPlaying = audio.isMusicPlaying() && audio.getMusicTrack() === 'cyber';
+      return {
+        label: cyberPlaying ? '[E] Pause Neon Overdrive Deck' : '[E] Play Neon Overdrive Deck',
+        x: cx,
+        y: cd.row * TILE_SIZE - 14,
+        onInteract: interactCyberDeck
       };
     }
   }
@@ -1876,7 +2045,8 @@ const DECOR_SPRITE_KEY = {
   O: 'barrel',
   I: 'bollard',
   Y: 'lifebuoy',
-  r: 'riceBowl'
+  r: 'riceBowl',
+  z: 'cyberVending'
 };
 
 function render() {
@@ -1965,6 +2135,16 @@ function render() {
         ctx.drawImage(atlas.aeroGlass[(r + c) % 2], tx, ty, TILE_SIZE, TILE_SIZE);
       } else if (g === 22) {
         ctx.drawImage(atlas.aeroBridge, tx, ty, TILE_SIZE, TILE_SIZE);
+      } else if (g === 23) {
+        ctx.drawImage(atlas.cyberVoid[waterFrame], tx, ty, TILE_SIZE, TILE_SIZE);
+      } else if (g === 24) {
+        const hash = (r * 31 + c * 17) % 11;
+        const variant = hash === 0 ? 2 : hash % 2;
+        ctx.drawImage(atlas.cyberAsphalt[variant], tx, ty, TILE_SIZE, TILE_SIZE);
+      } else if (g === 25) {
+        ctx.drawImage(atlas.cyberCrosswalk[waterFrame], tx, ty, TILE_SIZE, TILE_SIZE);
+      } else if (g === 26) {
+        ctx.drawImage(atlas.cyberRail[waterFrame], tx, ty, TILE_SIZE, TILE_SIZE);
       }
 
       // Walkable tall grass overlay
@@ -1999,6 +2179,37 @@ function render() {
         ctx.drawImage(atlas.aeroTreeBase, tx, ty, TILE_SIZE, TILE_SIZE);
       } else if (d === 't') {
         ctx.drawImage(atlas.windTurbineBase, tx, ty, TILE_SIZE, TILE_SIZE);
+      } else if (d === 'u') {
+        ctx.drawImage(atlas.cyberPillarBase, tx, ty, TILE_SIZE, TILE_SIZE);
+      } else if (d === 'n') {
+        drawWarmGlow(
+          tx + 24,
+          ty + 14,
+          64,
+          (r + c) % 2 === 0 ? 'rgba(34, 211, 238, 0.3)' : 'rgba(236, 72, 153, 0.3)'
+        );
+        ctx.drawImage(atlas.cyberLamp[waterFrame], tx, ty, TILE_SIZE, TILE_SIZE);
+      } else if (d === 'h') {
+        drawWarmGlow(tx + 24, ty + 20, 68, 'rgba(236, 72, 153, 0.28)');
+        ctx.drawImage(atlas.cyberBillboard[arcadeFrame], tx, ty, TILE_SIZE, TILE_SIZE);
+      } else if (d === 'p') {
+        drawWarmGlow(
+          tx + 24,
+          ty + 20,
+          72,
+          cyberUiEnabled ? 'rgba(236, 72, 153, 0.38)' : 'rgba(34, 211, 238, 0.28)'
+        );
+        ctx.drawImage(atlas.cyberTerminal[waterFrame], tx, ty, TILE_SIZE, TILE_SIZE);
+      } else if (d === 'd') {
+        const cyberActive = audio.isMusicPlaying() && audio.getMusicTrack() === 'cyber';
+        const deckFrame = cyberActive ? Math.floor(animClock * 4) % 2 : 0;
+        drawWarmGlow(
+          tx + 24,
+          ty + 22,
+          66,
+          cyberActive ? 'rgba(236, 72, 153, 0.38)' : 'rgba(34, 211, 238, 0.18)'
+        );
+        ctx.drawImage(atlas.cyberDeck[deckFrame], tx, ty, TILE_SIZE, TILE_SIZE);
       } else if (d === 'b') {
         drawWarmGlow(tx + 24, ty + 14, 62, 'rgba(34, 211, 238, 0.28)');
         ctx.drawImage(atlas.aeroLamp[waterFrame], tx, ty, TILE_SIZE, TILE_SIZE);
@@ -2075,6 +2286,14 @@ function render() {
     const fy = Math.round(af.row * TILE_SIZE - camY);
     drawWarmGlow(fx + TILE_SIZE, fy + TILE_SIZE, 110, 'rgba(34, 211, 238, 0.24)');
     ctx.drawImage(atlas.aeroFountain[waterFrame], fx, fy, TILE_SIZE * 2, TILE_SIZE * 2);
+  }
+
+  if (currentScene.landmarks?.cyberHolo) {
+    const ch = currentScene.landmarks.cyberHolo;
+    const fx = Math.round(ch.col * TILE_SIZE - camX);
+    const fy = Math.round(ch.row * TILE_SIZE - camY);
+    drawWarmGlow(fx + TILE_SIZE, fy + TILE_SIZE, 120, 'rgba(236, 72, 153, 0.28)');
+    ctx.drawImage(atlas.cyberHolo[waterFrame], fx, fy, TILE_SIZE * 2, TILE_SIZE * 2);
   }
 
   if (currentScene.landmarks?.fireplace) {
@@ -2183,17 +2402,32 @@ function render() {
   }
 
   // Exit Mat / Staircase / Bridge prompt labels
-  if (currentScene.id === 'hut' || currentScene.id === 'observatory' || currentScene.id === 'aero') {
+  if (currentScene.id === 'hut' || currentScene.id === 'observatory' || currentScene.id === 'aero' || currentScene.id === 'cyber') {
     for (const p of currentScene.portals) {
-      const px = Math.round((p.col + p.w / 2) * TILE_SIZE - camX - (currentScene.id === 'aero' ? 26 : 0));
-      const py = Math.round((p.row + (currentScene.id === 'aero' ? p.h / 2 : 1)) * TILE_SIZE - camY + (currentScene.id === 'aero' ? 0 : 12));
+      const px = Math.round(
+        (p.col + p.w / 2) * TILE_SIZE -
+          camX +
+          (currentScene.id === 'aero' ? -26 : currentScene.id === 'cyber' ? 26 : 0)
+      );
+      const py = Math.round(
+        (p.row + (currentScene.id === 'aero' || currentScene.id === 'cyber' ? p.h / 2 : 1)) * TILE_SIZE -
+          camY +
+          (currentScene.id === 'aero' || currentScene.id === 'cyber' ? 0 : 12)
+      );
       ctx.font = '700 10px Inter, sans-serif';
-      ctx.fillStyle = currentScene.id === 'aero' ? 'rgba(12, 74, 110, 0.92)' : 'rgba(248, 250, 252, 0.85)';
+      ctx.fillStyle =
+        currentScene.id === 'aero'
+          ? 'rgba(12, 74, 110, 0.92)'
+          : currentScene.id === 'cyber'
+          ? 'rgba(103, 232, 249, 0.95)'
+          : 'rgba(248, 250, 252, 0.85)';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(
         currentScene.id === 'aero'
           ? 'TOWN ▶'
+          : currentScene.id === 'cyber'
+          ? 'TOWN ◀'
           : currentScene.id === 'observatory'
           ? 'TOWN ▼'
           : 'EXIT ▼',
@@ -2345,6 +2579,10 @@ function render() {
         const tx = Math.round(c * TILE_SIZE - camX);
         const ty = Math.round((r - 0.85) * TILE_SIZE - camY);
         ctx.drawImage(atlas.windTurbineTop[turbineFrame], tx, ty, TILE_SIZE, TILE_SIZE);
+      } else if (d === 'u') {
+        const tx = Math.round(c * TILE_SIZE - camX);
+        const ty = Math.round((r - 0.85) * TILE_SIZE - camY);
+        ctx.drawImage(atlas.cyberPillarTop, tx, ty, TILE_SIZE, TILE_SIZE);
       }
     }
   }
@@ -2460,7 +2698,59 @@ function render() {
     ctx.restore();
   }
 
-  if (currentScene.id === 'overworld' || currentScene.id === 'observatory' || currentScene.id === 'aero') {
+  if (currentScene.id === 'cyber') {
+    const worldW = currentScene.cols * TILE_SIZE;
+    const worldH = currentScene.rows * TILE_SIZE;
+
+    // Distant hovercar tail-light streaks over the neon skyline void
+    for (const car of cyberTraffic) {
+      const rawX = (car.phase + animClock * car.speed) % (worldW + 200);
+      const cx = Math.round(((rawX + worldW + 200) % (worldW + 200)) - 100 - camX);
+      const cy = Math.round(car.row * TILE_SIZE - camY);
+      if (cx < -60 || cx > vw + 60 || cy < -20 || cy > vh + 20) continue;
+      ctx.fillStyle = car.color;
+      ctx.fillRect(cx - 8, cy - 1, 16, 3);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.fillRect(car.speed > 0 ? cx + 4 : cx - 8, cy - 1, 4, 2);
+    }
+
+    // Slanted cyan/magenta neon rain streaks
+    ctx.lineWidth = 1.2;
+    for (const drop of cyberRain) {
+      const rx = ((drop.seedX - animClock * 110) % vw + vw) % vw;
+      const ry = (drop.seedY + animClock * drop.speed) % vh;
+      ctx.strokeStyle = drop.color;
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx - 4, ry + 12);
+      ctx.stroke();
+    }
+
+    // Rising neon holo-sparks
+    for (const sp of cyberSparks) {
+      const sx = Math.round(
+        ((sp.seedX + Math.sin(animClock * 1.4 + sp.phase) * 20) % worldW + worldW) % worldW - camX
+      );
+      const ry = sp.seedY - animClock * sp.speedY;
+      const sy = Math.round(((ry % worldH) + worldH) % worldH - camY);
+      if (sx < -16 || sx > vw + 16 || sy < -16 || sy > vh + 16) continue;
+      ctx.fillStyle = sp.color;
+      ctx.fillRect(sx, sy, 3, 3);
+    }
+
+    // Top-right neon magenta/cyan atmospheric wash
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const neonGrad = ctx.createRadialGradient(vw * 0.84, vh * 0.16, 12, vw * 0.84, vh * 0.16, vw * 0.45);
+    neonGrad.addColorStop(0, 'rgba(236, 72, 153, 0.14)');
+    neonGrad.addColorStop(0.55, 'rgba(34, 211, 238, 0.08)');
+    neonGrad.addColorStop(1, 'rgba(9, 4, 20, 0)');
+    ctx.fillStyle = neonGrad;
+    ctx.fillRect(0, 0, vw, vh);
+    ctx.restore();
+  }
+
+  if (currentScene.id === 'overworld' || currentScene.id === 'observatory' || currentScene.id === 'aero' || currentScene.id === 'cyber') {
     if (currentWeather === 'sunset') {
       const grad = ctx.createLinearGradient(0, 0, 0, vh);
       grad.addColorStop(0, 'rgba(251, 146, 60, 0.16)');

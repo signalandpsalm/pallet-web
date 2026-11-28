@@ -1,4 +1,4 @@
-// Lightweight Web Audio API retro SFX & 6-Track Synth Jukebox (no external audio files needed)
+// Lightweight Web Audio API retro SFX & 7-Track Synth Jukebox (no external audio files needed)
 
 const VOLUME_STORAGE_KEY = 'palletweb_music_vol';
 const AUTO_BGM_STORAGE_KEY = 'palletweb_auto_bgm';
@@ -11,6 +11,7 @@ export const MUSIC_TRACKS = [
   { id: 'harbor', title: 'Starlight Harbor', zone: 'Starlight Harbor', bpm: 94, accent: '#0ea5e9' },
   { id: 'lofi', title: 'Observatory Lo-Fi', zone: 'Sky Observatory', bpm: 100, accent: '#818cf8' },
   { id: 'aero', title: 'Frutiger Aero Dreams', zone: 'Frutiger Aero', bpm: 130, accent: '#06b6d4' },
+  { id: 'cyber', title: 'Neon Overdrive', zone: 'Cyberpunk District', bpm: 124, accent: '#ec4899' },
 ];
 
 const TRACK_CUTOFFS = {
@@ -20,6 +21,7 @@ const TRACK_CUTOFFS = {
   harbor: 1350,
   lofi: 780,
   aero: 1800,
+  cyber: 2400,
 };
 
 // Town Square: 8-bit chiptune Cmaj7 -> Am7 -> Fmaj7 -> G7
@@ -164,6 +166,38 @@ const AERO_ARP_STEPS = {
   13: 880.0, // A5
   14: 739.99, // F#5
   15: 659.25, // E5
+};
+
+// Cyberpunk District: dark synthwave Cm -> Ab -> Bb -> Gm
+const CYBER_PROGRESSION = [
+  // Cm
+  { bass: 65.41, chord: [130.81, 155.56, 196.0, 261.63] },
+  // Ab
+  { bass: 103.83, chord: [155.56, 207.65, 261.63, 311.13] },
+  // Bb
+  { bass: 116.54, chord: [174.61, 233.08, 293.66, 349.23] },
+  // Gm
+  { bass: 98.0, chord: [146.83, 196.0, 233.08, 293.66] },
+];
+
+// Pulsing 16-step neon synthwave arpeggio (C minor)
+const CYBER_ARP_STEPS = {
+  0: 523.25, // C5
+  1: 622.25, // Eb5
+  2: 783.99, // G5
+  3: 622.25, // Eb5
+  4: 415.3, // Ab4
+  5: 523.25, // C5
+  6: 622.25, // Eb5
+  7: 830.61, // Ab5
+  8: 466.16, // Bb4
+  9: 587.33, // D5
+  10: 698.46, // F5
+  11: 932.33, // Bb5
+  12: 392.0, // G4
+  13: 587.33, // D5
+  14: 783.99, // G5
+  15: 622.25, // Eb5
 };
 
 function clamp01(value) {
@@ -367,6 +401,12 @@ class RetroAudio {
     this._playTone({ freqStart: 960, freqEnd: 1640, duration: 0.045, type: 'triangle', gainVal: 0.035, delay: 0.025 });
   }
 
+  playCyberZap() {
+    if (!this.enabled || this.muted) return;
+    this._playTone({ freqStart: 1420, freqEnd: 220, duration: 0.085, type: 'sawtooth', gainVal: 0.045 });
+    this._playTone({ freqStart: 2100, freqEnd: 480, duration: 0.06, type: 'triangle', gainVal: 0.03, delay: 0.015 });
+  }
+
   isMusicPlaying() {
     return Boolean(this._musicPlaying);
   }
@@ -433,7 +473,7 @@ class RetroAudio {
     return true;
   }
 
-  _scheduleMusicVoice({ freq, duration, type = 'triangle', gainVal = 0.04, attack = 0.04, delay = 0, detune = 0 }) {
+  _scheduleMusicVoice({ freq, freqEnd = null, duration, type = 'triangle', gainVal = 0.04, attack = 0.04, delay = 0, detune = 0 }) {
     if (!this.ctx || !this._musicFilter) return;
     const t0 = (this.ctx.currentTime ?? 0) + delay;
     const osc = this.ctx.createOscillator();
@@ -441,6 +481,9 @@ class RetroAudio {
 
     osc.type = type;
     osc.frequency.setValueAtTime(freq, t0);
+    if (freqEnd !== null && freqEnd > 0 && typeof osc.frequency.exponentialRampToValueAtTime === 'function') {
+      osc.frequency.exponentialRampToValueAtTime(freqEnd, t0 + duration);
+    }
     if (detune && osc.detune && typeof osc.detune.setValueAtTime === 'function') {
       osc.detune.setValueAtTime(detune, t0);
     }
@@ -688,6 +731,96 @@ class RetroAudio {
             attack: 0.008,
           });
         }
+      } else if (trackId === 'cyber') {
+        const bar = CYBER_PROGRESSION[barIdx % CYBER_PROGRESSION.length];
+        // Wide dark synthwave pad chord on bar start
+        if (step % 4 === 0) {
+          bar.chord.forEach((freq, idx) => {
+            this._scheduleMusicVoice({
+              freq,
+              duration: stepSec * 3.7,
+              type: idx % 2 === 0 ? 'sawtooth' : 'triangle',
+              gainVal: 0.018,
+              attack: 0.04,
+              delay: idx * 0.015,
+              detune: idx % 2 === 0 ? -6 : 6,
+            });
+          });
+        }
+        // Driving 8th-note synthwave bassline
+        this._scheduleMusicVoice({
+          freq: bar.bass,
+          duration: stepSec * 0.44,
+          type: 'sawtooth',
+          gainVal: 0.046,
+          attack: 0.006,
+        });
+        this._scheduleMusicVoice({
+          freq: bar.bass * 2,
+          duration: stepSec * 0.4,
+          type: 'sawtooth',
+          gainVal: 0.034,
+          attack: 0.006,
+          delay: stepSec * 0.5,
+        });
+        // Pulsing 16-step neon arpeggio with offbeat shimmer
+        const arpFreq = CYBER_ARP_STEPS[step];
+        if (arpFreq) {
+          this._scheduleMusicVoice({
+            freq: arpFreq,
+            duration: stepSec * 0.36,
+            type: 'sawtooth',
+            gainVal: 0.026,
+            attack: 0.005,
+          });
+          this._scheduleMusicVoice({
+            freq: arpFreq * 1.5,
+            duration: stepSec * 0.28,
+            type: 'triangle',
+            gainVal: 0.018,
+            attack: 0.004,
+            delay: stepSec * 0.5,
+          });
+        }
+        // Synth-drum kick, gated snare, and crisp hi-hat ticks
+        if (step % 2 === 0) {
+          this._scheduleMusicVoice({
+            freq: 140,
+            freqEnd: 42,
+            duration: 0.14,
+            type: 'sine',
+            gainVal: 0.075,
+            attack: 0.003,
+          });
+        }
+        if (step % 2 === 1) {
+          this._scheduleMusicVoice({
+            freq: 310,
+            freqEnd: 115,
+            duration: 0.11,
+            type: 'triangle',
+            gainVal: 0.04,
+            attack: 0.002,
+          });
+        }
+        this._scheduleMusicVoice({
+          freq: 2200,
+          freqEnd: 1400,
+          duration: 0.025,
+          type: 'square',
+          gainVal: 0.012,
+          attack: 0.001,
+          delay: stepSec * 0.25,
+        });
+        this._scheduleMusicVoice({
+          freq: 2400,
+          freqEnd: 1600,
+          duration: 0.025,
+          type: 'square',
+          gainVal: 0.014,
+          attack: 0.001,
+          delay: stepSec * 0.75,
+        });
       } else {
         // Default: 'lofi'
         if (step % 4 === 0) {

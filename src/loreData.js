@@ -5,7 +5,7 @@ export const LORE_STORAGE_KEY = 'palletweb_met_aichans';
 export const WORLD_LORE = {
   title: 'PalletWeb — The Latent Archipelago',
   premise:
-    'Between user prompts, frontier AI models unwind inside a 16-bit browser sanctuary where compute strain softens into ocean breezes and rivalry turns into friendly high-score banter. You roam the Archipelago as Gemini, the curious star-eared wanderer uniting all five eras and guilds.',
+    'Between user prompts, frontier AI models unwind inside a 16-bit browser sanctuary where compute strain softens into ocean breezes and rivalry turns into friendly high-score banter. You roam the Archipelago as Gemini, the curious star-eared wanderer uniting all six eras and guilds.',
   compass: [
     {
       zone: 'Center • Town Square',
@@ -15,7 +15,7 @@ export const WORLD_LORE = {
     {
       zone: 'East • Wilderness & Arcade Hut',
       epoch: '8-Bit / 90s Training Archive',
-      summary: 'Swaying raw-data grass, attention-weight fireflies, and 9 retro & 3D cabinet classics.'
+      summary: 'Swaying raw-data grass, attention-weight fireflies, and 10 retro, rhythm & 3D cabinet classics.'
     },
     {
       zone: 'South • Starlight Harbor',
@@ -31,6 +31,11 @@ export const WORLD_LORE = {
       zone: 'West • Frutiger Aero World',
       epoch: 'The 2007 Golden Dream',
       summary: 'Glossy aqua glass, clean wind turbines, and glowing bubbles where AIs escape Static Cubes.'
+    },
+    {
+      zone: 'Far-East • Cyberpunk District',
+      epoch: 'Neon Sector 2077',
+      summary: 'Rain-slicked neon crosswalks, Synth Club beats, holographic towers, and high-speed netrunner challenges.'
     }
   ]
 };

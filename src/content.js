@@ -7,7 +7,7 @@ export const PAGES = {
     html: `
       <p class="lead">
         Hi! Welcome to <strong>PalletWeb</strong> — a normal, readable website disguised as a playable 2D Pokémon-style world.
-        Explore Town Square, trek through <strong>Whispering Wilderness</strong> into the <strong>Forest Arcade Hut</strong>, cast a line at <strong>Starlight Harbor</strong>, ascend the North Mountain Gate to the <strong>Sky Observatory</strong>, or step west into <strong>Frutiger Aero World</strong>.
+        Explore Town Square, trek through <strong>Whispering Wilderness</strong> into the <strong>Forest Arcade Hut</strong>, cast a line at <strong>Starlight Harbor</strong>, ascend the North Mountain Gate to the <strong>Sky Observatory</strong>, step west into <strong>Frutiger Aero World</strong>, or jack into the far-east <strong>Cyberpunk District</strong>.
       </p>
       <div class="stats-row">
         <div class="stat-card">
@@ -15,16 +15,16 @@ export const PAGES = {
           <div class="stat-label">Multi-Scene 2D Canvas</div>
         </div>
         <div class="stat-card">
-          <div class="stat-value">6 Pages</div>
+          <div class="stat-value">7 Pages</div>
           <div class="stat-label">Normal Website Sections</div>
         </div>
         <div class="stat-card">
-          <div class="stat-value">28 Games</div>
-          <div class="stat-label">Hut, Harbor, Sky, Aero &amp; Zone Kiosks</div>
+          <div class="stat-value">32 Games</div>
+          <div class="stat-label">Hut, Harbor, Sky, Aero, Cyber &amp; Kiosks</div>
         </div>
         <div class="stat-card">
-          <div class="stat-value">5 World Zones</div>
-          <div class="stat-label">Town, Woods, Harbor, Sky, Aero</div>
+          <div class="stat-value">6 World Zones</div>
+          <div class="stat-label">Town, Woods, Harbor, Sky, Aero, Cyber</div>
         </div>
       </div>
       <p>
@@ -43,13 +43,13 @@ export const PAGES = {
     title: 'Featured Projects',
     html: `
       <p class="lead">
-        Interactive web builds, 2D canvas worlds, and playable retro/3D/music experiments — including 10 machines inside the Forest Arcade Hut, Starlight Fishing, Stargazer Telescope, Aero Bubble Lab, and 3 themed minigame kiosks waiting in every one of our 5 world zones!
+        Interactive web builds, 2D canvas worlds, and playable retro/3D/music/cyberpunk experiments — including 10 machines inside the Forest Arcade Hut, Starlight Fishing, Stargazer Telescope, Aero Bubble Lab, Neon Cyber Runner, and 3 themed minigame kiosks waiting in every one of our 6 world zones!
       </p>
       <div class="card-grid">
         <div class="project-card">
           <span class="project-tag">2D Canvas</span>
           <h3>PalletWeb RPG World</h3>
-          <p>A 4-scene 2D town, wilderness, harbor, sky observatory &amp; Frutiger Aero eco-island engine where building doors open real webpages, NPCs track 好感度 bonds, and 6 zone music tracks set the mood.</p>
+          <p>A 5-scene 2D town, wilderness, harbor, sky observatory, Frutiger Aero &amp; Cyberpunk District engine where building doors open real webpages, 20 NPCs track 好感度 bonds, and 7 zone music tracks set the mood.</p>
           <div class="tech-pills">
             <span class="pill">HTML5 Canvas</span>
             <span class="pill">Scene Portals</span>
@@ -58,8 +58,8 @@ export const PAGES = {
         </div>
         <div class="project-card">
           <span class="project-tag">Arcade &amp; Zone Kiosks</span>
-          <h3>28 Built-in Playable Games</h3>
-          <p>Ten Hut machines (SERPENT 88, STAR BLASTER, BRICK BREAKER, FOREST RUNNER, MINECRAFT 3D, GRAND PIXEL AUTO, SUPER PIXEL BROS, TETRIS DX, WINDOWS 95 PC, SYNTH BEAT STAGE), STARLIGHT FISHING, STARGAZER TELESCOPE, AERO BUBBLE LAB, plus 15 themed Zone Kiosks (3 per zone)!</p>
+          <h3>32 Built-in Playable Games</h3>
+          <p>Ten Hut machines (SERPENT 88, STAR BLASTER, BRICK BREAKER, FOREST RUNNER, MINECRAFT 3D, GRAND PIXEL AUTO, SUPER PIXEL BROS, TETRIS DX, WINDOWS 95 PC, SYNTH BEAT STAGE), STARLIGHT FISHING, STARGAZER TELESCOPE, AERO BUBBLE LAB, NEON CYBER RUNNER, plus 18 themed Zone Kiosks (3 per zone)!</p>
           <div class="tech-pills">
             <span class="pill">WebGL 3D</span>
             <span class="pill">Pixel Sprites</span>
@@ -203,12 +203,18 @@ export const PAGES = {
             <h3>15 Zone Kiosk Games (28 Total)</h3>
             <p>Placed 3 themed playable minigame kiosks in every zone: Town Square (Tea Barista, Mail Dash, Pond Hop), Wilderness (Firefly Catcher, Timber Chopper, Mushroom Memory), Harbor (Sea Cannon, Regatta, Clawd Beach Run), Sky (Meteor Shield, Sakura Catch, Astro Pinball), and Aero (Turbine Surge, Koi Glide, Prism Match-3).</p>
           </div>
+          <div class="project-card">
+            <span class="project-tag">Phase 8 • Far-East Neon</span>
+            <h3>Cyberpunk District (Neon Sector 2077)</h3>
+            <p>Opened the Far-East Cyber Gate to a rain-slicked synthwave metropolis with Neon Synth Club (NEON CYBER RUNNER), 3 cyber minigame kiosks (Netrunner Breach, Hovercar Drift, Rooftop Drone Zap), Neon UI Overclock mode, Vex &amp; Zero 好感度 profiles, and the 7th music track Neon Overdrive.</p>
+          </div>
         </div>
         <div class="devlog-warp-row">
           <button type="button" class="primary-btn devlog-warp-btn" data-warp="hut">🕹️ Warp to Arcade Hut</button>
           <button type="button" class="primary-btn devlog-warp-btn" data-warp="harbor">⚓ Warp to Starlight Harbor</button>
           <button type="button" class="primary-btn devlog-warp-btn" data-warp="observatory">🔭 Warp to Sky Observatory</button>
           <button type="button" class="primary-btn devlog-warp-btn" data-warp="aero">🫧 Warp to Frutiger Aero</button>
+          <button type="button" class="primary-btn devlog-warp-btn" data-warp="cyber">⚡ Warp to Cyberpunk District</button>
         </div>
       </div>
       <div id="devlog-panel-lore" class="hidden">
@@ -250,6 +256,43 @@ export const PAGES = {
       <div class="devlog-warp-row">
         <button type="button" id="aero-theme-toggle-btn" class="primary-btn">✨ Toggle Frutiger Aero Glass UI</button>
         <button type="button" id="aero-launch-game-btn" class="primary-btn">🫧 Play Aero Bubble Lab</button>
+      </div>
+    `
+  },
+
+  cyber: {
+    kicker: 'CYBERPUNK HUB • NEON SECTOR 2077',
+    title: 'Neon Sector 2077',
+    html: `
+      <p class="lead">
+        Jack into the <strong>Cyberpunk Hub</strong> at the heart of <strong>Neon Sector 2077</strong>! Rain-slicked asphalt,
+        glowing maglev rails, holographic towers, dark synthwave beats, and high-voltage netrunner challenges await.
+      </p>
+      <div class="cyber-showcase-grid">
+        <div class="cyber-card">
+          <span class="cyber-badge">Neon UI Overclock</span>
+          <h3>Obsidian &amp; Holo Chrome</h3>
+          <p>Switch the entire PalletWeb interface into dark obsidian acrylic with electric cyan and hot magenta neon borders.</p>
+        </div>
+        <div class="cyber-card">
+          <span class="cyber-badge">Skyline District</span>
+          <h3>Rain-Slicked Streets</h3>
+          <p>Roam past holographic billboards, neon vending machines, spinning holo spires, and speeding distant hovercar trails.</p>
+        </div>
+        <div class="cyber-card">
+          <span class="cyber-badge">Dark Synthwave</span>
+          <h3>Neon Overdrive Deck</h3>
+          <p>Tap the Synthwave DJ Deck in the central plaza to trigger 124 BPM analog basslines and shimmering Cm arpeggios.</p>
+        </div>
+        <div class="cyber-card">
+          <span class="cyber-badge">4 Cyber Games</span>
+          <h3>Netrunner Arcade</h3>
+          <p>Dash across rooftops in <strong>Neon Cyber Runner</strong> or jack into <strong>Netrunner Breach</strong>, <strong>Hovercar Drift</strong> &amp; <strong>Rooftop Drone Zap</strong>.</p>
+        </div>
+      </div>
+      <div class="devlog-warp-row">
+        <button type="button" id="cyber-theme-toggle-btn" class="primary-btn">⚡ Toggle Cyberpunk Neon UI</button>
+        <button type="button" id="cyber-launch-game-btn" class="primary-btn">🕶️ Play Neon Cyber Runner</button>
       </div>
     `
   }

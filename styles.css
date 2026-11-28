@@ -65,12 +65,12 @@ body {
   top: 14px;
   left: 50%;
   transform: translateX(-50%);
-  width: min(1180px, calc(100vw - 24px));
+  width: min(1248px, calc(100vw - 20px));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 8px 12px;
+  gap: 6px;
+  padding: 7px 11px;
   background: var(--surface);
   backdrop-filter: blur(12px);
   border: 1px solid var(--border-subtle);
@@ -138,9 +138,9 @@ body {
   border: 1px solid transparent;
   color: #e2e8f0;
   font-family: var(--ui-font);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
-  padding: 6px 9px;
+  padding: 6px 8px;
   border-radius: 8px;
   cursor: pointer;
   transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
@@ -205,6 +205,21 @@ body {
   background: linear-gradient(180deg, rgba(56, 189, 248, 0.6) 0%, rgba(16, 185, 129, 0.52) 100%);
   border-color: rgba(255, 255, 255, 0.78);
   color: #ffffff;
+}
+
+.nav-cyber {
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.28) 0%, rgba(34, 211, 238, 0.24) 100%);
+  border-color: rgba(244, 114, 182, 0.55);
+  color: #fae8ff;
+  box-shadow: 0 0 10px rgba(236, 72, 153, 0.22);
+}
+
+.nav-cyber:hover,
+.nav-cyber.active {
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.56) 0%, rgba(34, 211, 238, 0.45) 100%);
+  border-color: #22d3ee;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.45);
 }
 
 .header-actions {
@@ -324,6 +339,7 @@ kbd {
 .dot-cyan { background: #0ea5e9; }
 .dot-indigo { background: #818cf8; }
 .dot-aqua { background: #06b6d4; }
+.dot-pink { background: #ec4899; }
 
 /* Bottom HUD Hint */
 .hud-hint {
@@ -1700,4 +1716,207 @@ body.theme-aero .music-track-btn.active {
 .bond-btn:hover {
   transform: translateY(-1px);
   filter: brightness(0.97);
+}
+
+/* Cyberpunk Showcase Cards */
+.cyber-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.cyber-card {
+  position: relative;
+  border-radius: 14px;
+  padding: 16px;
+  background: linear-gradient(155deg, rgba(15, 23, 42, 0.96) 0%, rgba(24, 9, 44, 0.94) 100%);
+  border: 1.5px solid rgba(34, 211, 238, 0.45);
+  box-shadow: 0 0 18px rgba(236, 72, 153, 0.16), inset 0 1px 0 rgba(34, 211, 238, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cyber-badge {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ec4899 0%, #06b6d4 100%);
+  color: #ffffff;
+  letter-spacing: 0.03em;
+}
+
+.cyber-card h3 {
+  font-size: 15.5px;
+  color: #67e8f9;
+}
+
+.cyber-card p {
+  font-size: 13px;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+
+/* Global Cyberpunk Neon UI Theme */
+body.theme-cyber .site-header {
+  background: linear-gradient(180deg, rgba(9, 4, 20, 0.9) 0%, rgba(19, 10, 38, 0.86) 100%);
+  backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(34, 211, 238, 0.65);
+  box-shadow: 0 0 22px rgba(236, 72, 153, 0.28), inset 0 1px 0 rgba(34, 211, 238, 0.35);
+}
+
+body.theme-cyber .brand {
+  color: #67e8f9;
+}
+
+body.theme-cyber .zone-pill {
+  background: rgba(236, 72, 153, 0.2);
+  color: #f9a8d4;
+  border-color: rgba(236, 72, 153, 0.55);
+}
+
+body.theme-cyber .nav-link {
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+body.theme-cyber .nav-link:hover,
+body.theme-cyber .nav-link.active {
+  background: rgba(34, 211, 238, 0.18);
+  color: #67e8f9;
+  border-color: rgba(34, 211, 238, 0.7);
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.28);
+}
+
+body.theme-cyber .nav-cyber,
+body.theme-cyber .nav-cyber.active {
+  background: linear-gradient(135deg, #ec4899 0%, #0891b2 100%);
+  color: #ffffff;
+  border-color: #67e8f9;
+}
+
+body.theme-cyber .icon-btn {
+  background: rgba(15, 23, 42, 0.85);
+  color: #67e8f9;
+  border-color: rgba(34, 211, 238, 0.45);
+}
+
+body.theme-cyber .icon-btn:hover {
+  background: rgba(236, 72, 153, 0.28);
+  color: #ffffff;
+}
+
+body.theme-cyber .hud-hint,
+body.theme-cyber .controls-panel,
+body.theme-cyber .music-panel {
+  background: rgba(9, 4, 20, 0.92);
+  color: #e2e8f0;
+  border: 1.5px solid rgba(34, 211, 238, 0.55);
+  box-shadow: 0 0 24px rgba(236, 72, 153, 0.25);
+}
+
+body.theme-cyber .music-zone-sub,
+body.theme-cyber .music-slider-row,
+body.theme-cyber .music-auto-row {
+  color: #a5f3fc;
+}
+
+body.theme-cyber .music-transport-btn,
+body.theme-cyber .music-track-btn {
+  background: rgba(30, 27, 75, 0.78);
+  color: #e2e8f0;
+  border-color: rgba(34, 211, 238, 0.4);
+}
+
+body.theme-cyber .music-track-btn span {
+  color: #f9a8d4;
+}
+
+body.theme-cyber .music-track-btn.active {
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.45) 0%, rgba(34, 211, 238, 0.35) 100%);
+  border-color: #22d3ee;
+  color: #ffffff;
+}
+
+body.theme-cyber .dialogue-box {
+  background: rgba(9, 4, 20, 0.95);
+  color: #f8fafc;
+  border: 3px solid #22d3ee;
+  box-shadow: 0 0 26px rgba(236, 72, 153, 0.38), inset 0 0 12px rgba(34, 211, 238, 0.16);
+}
+
+body.theme-cyber .dialogue-speaker {
+  background: linear-gradient(90deg, #ec4899 0%, #0891b2 100%);
+  color: #ffffff;
+  border: 1px solid #67e8f9;
+}
+
+body.theme-cyber .page-modal {
+  background: linear-gradient(180deg, #0b0718 0%, #110c24 100%);
+  color: #e2e8f0;
+  border: 2px solid #22d3ee;
+  box-shadow: 0 0 48px rgba(236, 72, 153, 0.35);
+}
+
+body.theme-cyber .page-modal-header {
+  background: rgba(15, 23, 42, 0.85);
+  border-bottom-color: rgba(34, 211, 238, 0.35);
+}
+
+body.theme-cyber .page-title,
+body.theme-cyber .stat-value,
+body.theme-cyber .project-card h3,
+body.theme-cyber .skill-group h3 {
+  color: #67e8f9;
+}
+
+body.theme-cyber .page-kicker {
+  color: #f472b6;
+}
+
+body.theme-cyber .lead,
+body.theme-cyber .page-body p,
+body.theme-cyber .project-card p,
+body.theme-cyber .skill-bar-row {
+  color: #cbd5e1;
+}
+
+body.theme-cyber .stat-card,
+body.theme-cyber .project-card,
+body.theme-cyber .lore-card,
+body.theme-cyber .lore-compass-card {
+  background: rgba(15, 23, 42, 0.88);
+  border-color: rgba(34, 211, 238, 0.35);
+  color: #e2e8f0;
+}
+
+body.theme-cyber .lore-card-title h4,
+body.theme-cyber .lore-compass-card strong {
+  color: #67e8f9;
+}
+
+body.theme-cyber .lore-compass-card p,
+body.theme-cyber .lore-bio {
+  color: #cbd5e1;
+}
+
+body.theme-cyber .primary-btn {
+  background: linear-gradient(90deg, #ec4899 0%, #06b6d4 100%);
+  border: 1px solid #67e8f9;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(236, 72, 153, 0.35);
+}
+
+body.theme-cyber .devlog-tab.active {
+  background: linear-gradient(90deg, #ec4899 0%, #0891b2 100%);
+  border-color: #22d3ee;
+  color: #ffffff;
+}
+
+body.theme-cyber .lore-banner {
+  background: linear-gradient(135deg, #1e1b4b 0%, #4a044e 100%);
+  border: 1.5px solid rgba(34, 211, 238, 0.5);
 }
