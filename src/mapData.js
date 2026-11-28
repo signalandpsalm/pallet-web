@@ -20,6 +20,9 @@ const AERO_ROWS = 22;
 const CYBER_COLS = 30;
 const CYBER_ROWS = 22;
 
+const HOME_COLS = 20;
+const HOME_ROWS = 16;
+
 // Ground tile codes:
 // 0 = meadow grass, 1 = dirt path, 2 = cobblestone, 3 = water, 4 = wood bridge,
 // 5 = forest grass, 6 = forest dirt trail, 7 = log bridge, 8 = cabin wood floor,
@@ -1530,11 +1533,78 @@ export function createCyberMap() {
   };
 }
 
+export function createHomeMap() {
+  const ground = makeGrid(HOME_ROWS, HOME_COLS, 8);
+  const decor = makeGrid(HOME_ROWS, HOME_COLS, null);
+  const tallGrass = makeGrid(HOME_ROWS, HOME_COLS, false);
+  const collisions = makeGrid(HOME_ROWS, HOME_COLS, false);
+
+  // Perimeter cabin walls (rows 0, 1, 15 and cols 0, 19)
+  for (let c = 0; c < HOME_COLS; c++) {
+    ground[0][c] = 10;
+    ground[1][c] = 10;
+    ground[HOME_ROWS - 1][c] = 10;
+    collisions[0][c] = true;
+    collisions[1][c] = true;
+    collisions[HOME_ROWS - 1][c] = true;
+  }
+  for (let r = 0; r < HOME_ROWS; r++) {
+    ground[r][0] = 10;
+    ground[r][HOME_COLS - 1] = 10;
+    collisions[r][0] = true;
+    collisions[r][HOME_COLS - 1] = true;
+  }
+
+  // Cozy center carpet (cols 4..15, rows 5..11)
+  fillRect(ground, 4, 5, 12, 7, 9);
+
+  // Walkable exit mat at cols 9..10, row 14
+  ground[14][9] = 11;
+  ground[14][10] = 11;
+  collisions[14][9] = false;
+  collisions[14][10] = false;
+
+  const portals = [
+    {
+      col: 9,
+      row: 14,
+      w: 2,
+      h: 1,
+      targetScene: 'overworld',
+      targetCol: 15.5,
+      targetRow: 13.0,
+      targetDir: 'down',
+      label: 'Exit to Town Square'
+    }
+  ];
+
+  return {
+    id: 'home',
+    cols: HOME_COLS,
+    rows: HOME_ROWS,
+    bgColor: '#0c0a18',
+    ground,
+    decor,
+    tallGrass,
+    collisions,
+    buildings: [],
+    portals,
+    signs: [],
+    npcs: [],
+    landmarks: {},
+    fishingSpots: [],
+    minigameSpots: [],
+    spawn: { col: 9.5, row: 12.5 },
+    isHomeRoom: true
+  };
+}
+
 export function getZoneName(sceneId, col, row) {
   if (sceneId === 'hut') return 'Forest Arcade Hut';
   if (sceneId === 'observatory') return 'Sky Observatory';
   if (sceneId === 'aero') return 'Frutiger Aero';
   if (sceneId === 'cyber') return 'Cyberpunk District';
+  if (sceneId === 'home') return 'My Cabin';
 
   if (row >= 25) {
     if (col >= 14 && col <= 17 && row >= 30) return 'Fishing Pier';

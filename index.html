@@ -35,11 +35,10 @@
       <button class="nav-link" data-page="projects">Projects</button>
       <button class="nav-link" data-page="skills">Skills</button>
       <button class="nav-link" data-page="contact">Contact</button>
-      <button id="nav-arcade-btn" class="nav-link nav-arcade" data-action="hut">🕹️ Arcade</button>
-      <button id="nav-harbor-btn" class="nav-link nav-harbor" data-action="harbor">⚓ Harbor</button>
-      <button id="nav-sky-btn" class="nav-link nav-sky" data-action="observatory">🔭 Sky</button>
-      <button id="nav-aero-btn" class="nav-link nav-aero" data-action="aero">🫧 Aero</button>
-      <button id="nav-cyber-btn" class="nav-link nav-cyber" data-action="cyber">⚡ Cyber</button>
+      <button id="nav-zones-btn" class="nav-link nav-zones" aria-expanded="false">🗺️ Zones ▾</button>
+      <button id="nav-home-btn" class="nav-link nav-home">🏠 Home</button>
+      <button id="nav-rpg-btn" class="nav-link nav-rpg">🛍️ RPG <span id="nav-coins-badge" class="nav-coins-pill">🪙 300</span></button>
+      <button id="nav-coop-btn" class="nav-link nav-coop">🤝 Co-op <span id="nav-coop-badge" class="nav-coop-pill hidden">0</span></button>
     </nav>
 
     <div class="header-actions">
@@ -57,6 +56,61 @@
       </button>
     </div>
   </header>
+
+  <!-- World Atlas Dropdown Drawer -->
+  <aside id="zones-panel" class="zones-panel hidden" aria-label="World Atlas Zone Teleport">
+    <div class="controls-header">
+      <strong>🗺️ World Atlas — Fast Travel</strong>
+      <button id="close-zones" class="close-mini" aria-label="Close zones">✕</button>
+    </div>
+    <div id="zones-grid" class="zones-grid">
+      <button type="button" class="zone-warp-card" data-zone-warp="town"><span>🏡</span><div><strong>Town Square</strong><small>Central Hub</small></div></button>
+      <button type="button" class="zone-warp-card" data-zone-warp="hut"><span>🕹️</span><div><strong>Arcade Hut</strong><small>10 Cabinets</small></div></button>
+      <button type="button" class="zone-warp-card" data-zone-warp="harbor"><span>⚓</span><div><strong>Starlight Harbor</strong><small>Fishing &amp; Dev Log</small></div></button>
+      <button type="button" class="zone-warp-card" data-zone-warp="observatory"><span>🔭</span><div><strong>Sky Observatory</strong><small>Weather &amp; Stars</small></div></button>
+      <button type="button" class="zone-warp-card" data-zone-warp="aero"><span>🫧</span><div><strong>Frutiger Aero</strong><small>Glass UI &amp; Bubbles</small></div></button>
+      <button type="button" class="zone-warp-card" data-zone-warp="cyber"><span>⚡</span><div><strong>Cyberpunk District</strong><small>Neon Sector 2077</small></div></button>
+    </div>
+  </aside>
+
+  <!-- Multiplayer Co-op Drawer -->
+  <aside id="coop-panel" class="coop-panel hidden" aria-label="Multiplayer Co-op">
+    <div class="controls-header">
+      <div>
+        <strong>🤝 Multiplayer Co-op</strong>
+        <div id="coop-status-line" class="coop-status-sub">Offline</div>
+      </div>
+      <button id="close-coop" class="close-mini" aria-label="Close co-op">✕</button>
+    </div>
+    <div class="coop-name-row">
+      <label for="coop-name-input">Name</label>
+      <input id="coop-name-input" type="text" maxlength="18" value="Trainer" />
+    </div>
+    <div class="coop-room-controls">
+      <button id="coop-create-btn" type="button" class="primary-btn coop-sm-btn">Create Room</button>
+      <button id="coop-copy-btn" type="button" class="secondary-btn coop-sm-btn hidden">🔗 Copy Link</button>
+      <button id="coop-leave-btn" type="button" class="secondary-btn coop-sm-btn hidden">Leave</button>
+    </div>
+    <div class="coop-join-row">
+      <input id="coop-code-input" type="text" maxlength="8" placeholder="PAL-XXXX" aria-label="Room code" />
+      <button id="coop-join-btn" type="button" class="secondary-btn coop-sm-btn">Join</button>
+    </div>
+    <button id="coop-virtual-btn" type="button" class="secondary-btn coop-virtual-btn">🤖 Spawn Virtual Friend (Offline Demo)</button>
+    <div class="coop-section-label">Online Friends (<span id="coop-peer-count">0</span>)</div>
+    <div id="coop-peer-list" class="coop-peer-list"><div class="coop-empty">No friends connected yet.</div></div>
+    <div class="coop-emotes-row">
+      <button type="button" class="coop-emote-btn" data-emote="👋">👋</button>
+      <button type="button" class="coop-emote-btn" data-emote="❤️">❤️</button>
+      <button type="button" class="coop-emote-btn" data-emote="🔥">🔥</button>
+      <button type="button" class="coop-emote-btn" data-emote="🎉">🎉</button>
+      <button type="button" class="coop-emote-btn" data-emote="⚡">⚡</button>
+    </div>
+    <div id="coop-chat-log" class="coop-chat-log"></div>
+    <form id="coop-chat-form" class="coop-chat-form">
+      <input id="coop-chat-input" type="text" maxlength="140" placeholder="Say hi to friends..." />
+      <button type="submit" class="primary-btn coop-sm-btn">Send</button>
+    </form>
+  </aside>
 
   <!-- Floating Soundtrack & Music Expansion Drawer -->
   <aside id="music-panel" class="music-panel hidden" aria-label="Soundtrack Expansion Player">
@@ -88,6 +142,7 @@
     </label>
     <div id="music-track-list" class="music-track-grid"></div>
     <button id="music-play-rhythm" type="button" class="primary-btn music-rhythm-btn">🥁 Play Synth Beat Stage</button>
+    <button id="music-open-daw" type="button" class="secondary-btn music-daw-btn">🎹 Open Pixel DAW (Beat Painter)</button>
   </aside>
 
   <!-- Mini Controls / Legend Card -->
@@ -149,12 +204,63 @@
       <button type="button" class="bond-btn" data-bond-action="chat">💬 おしゃべり (+6)</button>
       <button type="button" class="bond-btn" data-bond-action="gift" id="bond-gift-btn">🎁 プレゼント (+14)</button>
       <button type="button" class="bond-btn" data-bond-action="music" id="bond-music-btn">🎵 音楽をシェア (+10)</button>
+      <button type="button" class="bond-btn bond-secret hidden" id="bond-secret-btn">★ 絆MAX エピローグ</button>
     </div>
     <div class="dialogue-footer">
       <span id="dialogue-hint">Press Space / Click to continue</span>
       <span class="dialogue-arrow">▼</span>
     </div>
   </section>
+
+  <!-- My Cabin Room Builder Toolbar -->
+  <div id="room-toolbar" class="room-toolbar hidden" aria-label="Cabin Room Builder">
+    <div class="room-toolbar-head">
+      <button id="room-edit-toggle" type="button" class="primary-btn room-btn">🛠️ Edit Room</button>
+      <button id="room-erase-toggle" type="button" class="secondary-btn room-btn hidden">🧹 Erase</button>
+      <button id="room-clear-btn" type="button" class="secondary-btn room-btn hidden">Clear</button>
+      <span id="room-builder-hint" class="room-hint">Enter Edit Mode to place or buy furniture!</span>
+    </div>
+    <div id="room-palette" class="room-palette hidden"></div>
+  </div>
+
+  <!-- RPG Shop, Customizer, Quests & 絆MAX Modal -->
+  <div id="rpg-backdrop" class="page-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rpg-modal-title">
+    <article class="page-modal rpg-modal">
+      <header class="page-modal-header">
+        <div>
+          <span class="page-kicker">ADVENTURER GUILD</span>
+          <h1 id="rpg-modal-title" class="page-title">RPG Atelier, Quests &amp; Bonds</h1>
+        </div>
+        <div class="page-modal-actions">
+          <span id="rpg-modal-coins" class="rpg-coin-pill">🪙 300 Coins</span>
+          <button id="rpg-close-btn" class="close-btn" aria-label="Close RPG modal">✕</button>
+        </div>
+      </header>
+      <div class="rpg-tabs" role="tablist">
+        <button type="button" class="devlog-tab active" data-rpg-tab="style">✨ Skins &amp; Hats</button>
+        <button type="button" class="devlog-tab" data-rpg-tab="companions">🐾 Pets &amp; Trails</button>
+        <button type="button" class="devlog-tab" data-rpg-tab="quests">📜 Quests</button>
+        <button type="button" class="devlog-tab" data-rpg-tab="bonds">💖 絆MAX Bonds</button>
+      </div>
+      <div id="rpg-modal-body" class="page-body"></div>
+    </article>
+  </div>
+
+  <!-- Embedded Pixel DAW Modal -->
+  <div id="daw-backdrop" class="page-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="daw-modal-title">
+    <article class="page-modal daw-modal">
+      <header class="page-modal-header">
+        <div>
+          <span class="page-kicker">CHIME &amp; SYNTH STUDIO</span>
+          <h1 id="daw-modal-title" class="page-title">🎹 Pixel Beat Painter (16×8 DAW)</h1>
+        </div>
+        <div class="page-modal-actions">
+          <button id="daw-close-btn" class="close-btn" aria-label="Close Pixel DAW">✕</button>
+        </div>
+      </header>
+      <div id="pixel-daw-root" class="page-body daw-body"></div>
+    </article>
+  </div>
 
   <!-- Normal Website Page Modal (opens when entering a building or clicking navbar) -->
   <div id="page-backdrop" class="page-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="page-title">

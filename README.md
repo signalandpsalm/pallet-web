@@ -41,6 +41,12 @@ An interactive 2D RPG town, wilderness, coastal harbor, cloud-top observatory, s
 - **AI-Chan World Lore & Cast Codex (`src/loreData.js`)**:
   - Set in **The Latent Archipelago**, where **Gemini** and 11 canon **AI-chan** cast members (`GPT`, `Claude` & crab pet `Clawd`, `DeepSeek` & her Token Rice Bowl, `Qwen`, `GLM`, `Kimi`, `Mistral`, `Muse`, `MiniMax`, `Doubao`, `Grok`) share weather-reactive banter and cross-character references. Open **Cast & World Lore** inside **Starlight Lighthouse** or **About Cottage** to browse pixel portraits and track everyone you have met.
 
+- **Multiplayer Co-op, RPG Progression, Room Builder & Pixel DAW**:
+  - **Multiplayer Co-op (`🤝 Co-op`)**: Zero-backend WebRTC P2P rooms (`PAL-XXXX`) with invite links, cross-zone warp-to-friend, live speech bubbles, emotes, plus an offline **Virtual Friend (`PixelBuddy`)** mode.
+  - **RPG Atelier, Quests & `絆MAX` Endings (`🛍️ RPG`)**: Earn `🪙` coins from minigames & quests to buy/equip **5 Skins**, **6 Hats**, **6 Trails**, and **6 Pet Companions**, complete **10 Cross-Zone Quests**, and unlock special Japanese **`Lv.5 絆MAX` Epilogues & Keepsakes**.
+  - **My Cabin Room Builder (`🏠 Home`)**: Customizable 20×16 private cabin with 14 buyable/placeable pixel-art furniture items and doorway-protected collision placement.
+  - **Pixel Beat Painter (`🎹 Open Pixel DAW` in Music Drawer)**: Interactive 16×8 Neon Step Sequencer with drag-painting, 4 synth voices (`Synthwave`, `Chiptune`, `Lo-Fi`, `Aero Bell`), 4 pixel-art presets, and `localStorage` saving.
+
 ## File Structure
 
 - `index.html` — Full-viewport `<canvas>`, website navbar, RPG dialogue box, D-pad, webpage modal, and Arcade Cabinet overlay.
@@ -48,7 +54,11 @@ An interactive 2D RPG town, wilderness, coastal harbor, cloud-top observatory, s
 - `src/loreData.js` — World lore premise, 6-zone epoch compass, 12 canon AI-chan Codex profiles, and `localStorage` met-tracker.
 - `src/affection.js` — 20-NPC 好感度 (Affection) bond tracker (`Lv.1..5`), favorite gifts, unlocked dialogue lines, and persistence.
 - `src/sprites.js` — Procedural 16×16 pixel-art atlas (town, forest, harbor, sky observatory, Frutiger Aero & Cyberpunk District tiles, canopies/pylons, buildings, lighthouse, observatory, dome & tower, Neon Synth Club, Cyberpunk Hub, turbines, kiosks, boats, arcade cabinets, 6 zone kiosk themes, NPCs).
-- `src/mapData.js` — Multi-scene tilemaps (`createOverworldMap`, `createForestHutMap`, `createObservatoryMap`, `createAeroMap`, `createCyberMap`, `getZoneName`) including 18 `minigameSpots`.
+- `src/mapData.js` — Multi-scene tilemaps (`createOverworldMap`, `createForestHutMap`, `createObservatoryMap`, `createAeroMap`, `createCyberMap`, `createHomeMap`, `getZoneName`) including 18 `minigameSpots`.
+- `src/rpgSystems.js` — Persistent coin economy, cosmetic shop (Skins, Hats, Trails, Pets), 10 cross-zone quests, Japanese `絆MAX` keepsake epilogues, and procedural Canvas 2D cosmetic renderers.
+- `src/roomBuilder.js` — 14-item pixel-art furniture catalog, doorway-safe placement validation, and persistent My Cabin interior state.
+- `src/multiplayer.js` — Zero-backend PeerJS WebRTC P2P co-op rooms (`PAL-XXXX`), chat/emotes, and offline Virtual Friend (`PixelBuddy`) demo.
+- `src/pixelDaw.js` — Embedded 16×8 Neon Pixel Beat Painter DAW with 4 synth voices & 4 pixel-art presets.
 - `src/classes.js` — `Player` sprite animation, hitbox, and AABB collision helper.
 - `src/minigames.js` — Minigame host controller + 4 built-in `480×360` Canvas games + registry for all 32 games + `localStorage` high-score persistence.
 - `src/gamesAction.js` — `GRAND PIXEL AUTO` (`gta1`) and `SUPER PIXEL BROS` (`mario`).

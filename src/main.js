@@ -5,6 +5,7 @@ import {
   createObservatoryMap,
   createAeroMap,
   createCyberMap,
+  createHomeMap,
   getZoneName
 } from './mapData.js';
 import { Player, rectsOverlap } from './classes.js';
@@ -18,6 +19,43 @@ import {
   getAffectionSummary,
   getNpcBondReaction
 } from './affection.js';
+import {
+  SKINS,
+  HATS,
+  TRAILS,
+  PETS,
+  getKizunaEpilogue,
+  getRpgState,
+  syncRetroHighScoreCoins,
+  spendCoins,
+  buyCosmetic,
+  equipCosmetic,
+  markZoneVisited,
+  recordGamePlayed,
+  getQuestStatuses,
+  claimQuest,
+  drawSkinOverlay,
+  drawHat,
+  drawPetCompanion,
+  spawnTrailParticle,
+  updateAndDrawTrails
+} from './rpgSystems.js';
+import {
+  FURNITURE_CATALOG,
+  isValidPlacementTile,
+  getRoomState,
+  buyFurniture,
+  placeFurniture,
+  removeFurnitureAt,
+  clearRoom,
+  drawFurniture
+} from './roomBuilder.js';
+import {
+  MultiplayerManager,
+  getRoomCodeFromUrl,
+  buildInviteUrl
+} from './multiplayer.js';
+import { createPixelDaw } from './pixelDaw.js';
 import { audio, MUSIC_TRACKS } from './audio.js';
 
 // ---------- DOM REFERENCES ----------
@@ -26,11 +64,42 @@ const ctx = canvas.getContext('2d');
 const transitionOverlay = document.getElementById('transition-overlay');
 const zoneIndicator = document.getElementById('zone-indicator');
 const brandBtn = document.getElementById('brand-btn');
-const navArcadeBtn = document.getElementById('nav-arcade-btn');
-const navHarborBtn = document.getElementById('nav-harbor-btn');
-const navSkyBtn = document.getElementById('nav-sky-btn');
-const navAeroBtn = document.getElementById('nav-aero-btn');
-const navCyberBtn = document.getElementById('nav-cyber-btn');
+const navZonesBtn = document.getElementById('nav-zones-btn');
+const navHomeBtn = document.getElementById('nav-home-btn');
+const navRpgBtn = document.getElementById('nav-rpg-btn');
+const navCoinsBadge = document.getElementById('nav-coins-badge');
+const navCoopBtn = document.getElementById('nav-coop-btn');
+const navCoopBadge = document.getElementById('nav-coop-badge');
+const zonesPanel = document.getElementById('zones-panel');
+const closeZonesBtn = document.getElementById('close-zones');
+const coopPanel = document.getElementById('coop-panel');
+const closeCoopBtn = document.getElementById('close-coop');
+const coopStatusLine = document.getElementById('coop-status-line');
+const coopNameInput = document.getElementById('coop-name-input');
+const coopCreateBtn = document.getElementById('coop-create-btn');
+const coopCopyBtn = document.getElementById('coop-copy-btn');
+const coopLeaveBtn = document.getElementById('coop-leave-btn');
+const coopCodeInput = document.getElementById('coop-code-input');
+const coopJoinBtn = document.getElementById('coop-join-btn');
+const coopVirtualBtn = document.getElementById('coop-virtual-btn');
+const coopPeerCount = document.getElementById('coop-peer-count');
+const coopPeerList = document.getElementById('coop-peer-list');
+const coopChatLog = document.getElementById('coop-chat-log');
+const coopChatForm = document.getElementById('coop-chat-form');
+const coopChatInput = document.getElementById('coop-chat-input');
+const roomToolbar = document.getElementById('room-toolbar');
+const roomEditToggle = document.getElementById('room-edit-toggle');
+const roomEraseToggle = document.getElementById('room-erase-toggle');
+const roomClearBtn = document.getElementById('room-clear-btn');
+const roomBuilderHint = document.getElementById('room-builder-hint');
+const roomPalette = document.getElementById('room-palette');
+const rpgBackdrop = document.getElementById('rpg-backdrop');
+const rpgModalCoins = document.getElementById('rpg-modal-coins');
+const rpgCloseBtn = document.getElementById('rpg-close-btn');
+const rpgModalBody = document.getElementById('rpg-modal-body');
+const dawBackdrop = document.getElementById('daw-backdrop');
+const dawCloseBtn = document.getElementById('daw-close-btn');
+const pixelDawRoot = document.getElementById('pixel-daw-root');
 const fullscreenToggle = document.getElementById('fullscreen-toggle');
 const musicToggle = document.getElementById('music-toggle');
 const soundToggle = document.getElementById('sound-toggle');
@@ -50,6 +119,7 @@ const musicVolLabel = document.getElementById('music-vol-label');
 const musicAutoZoneCheckbox = document.getElementById('music-auto-zone');
 const musicTrackList = document.getElementById('music-track-list');
 const musicPlayRhythmBtn = document.getElementById('music-play-rhythm');
+const musicOpenDawBtn = document.getElementById('music-open-daw');
 const navLinks = document.querySelectorAll('.nav-link[data-page]');
 
 const dialogueBox = document.getElementById('dialogue-box');
@@ -63,6 +133,7 @@ const dialogueAffPts = document.getElementById('dialogue-aff-pts');
 const dialogueActions = document.getElementById('dialogue-actions');
 const bondGiftBtn = document.getElementById('bond-gift-btn');
 const bondMusicBtn = document.getElementById('bond-music-btn');
+const bondSecretBtn = document.getElementById('bond-secret-btn');
 
 const pageBackdrop = document.getElementById('page-backdrop');
 const pageKicker = document.getElementById('page-kicker');
@@ -91,7 +162,8 @@ const scenes = {
   hut: createForestHutMap(),
   observatory: createObservatoryMap(),
   aero: createAeroMap(),
-  cyber: createCyberMap()
+  cyber: createCyberMap(),
+  home: createHomeMap()
 };
 let currentScene = scenes.overworld;
 let staticBoundaries = [];
@@ -339,15 +411,41 @@ function updateNavHighlight() {
   navLinks.forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.page === activePageId);
   });
-  navArcadeBtn.classList.toggle('active', !activePageId && currentScene.id === 'hut');
-  const playerRow = (player.y + 42) / TILE_SIZE;
-  navHarborBtn?.classList.toggle(
-    'active',
-    !activePageId && currentScene.id === 'overworld' && playerRow >= 25
-  );
-  navSkyBtn?.classList.toggle('active', !activePageId && currentScene.id === 'observatory');
-  navAeroBtn?.classList.toggle('active', !activePageId && currentScene.id === 'aero');
-  navCyberBtn?.classList.toggle('active', !activePageId && currentScene.id === 'cyber');
+  const anySubZone = ['hut', 'observatory', 'aero', 'cyber'].includes(currentScene.id) ||
+    (currentScene.id === 'overworld' && (player.y + 42) / TILE_SIZE >= 25);
+  navZonesBtn?.classList.toggle('active', !activePageId && anySubZone);
+  navHomeBtn?.classList.toggle('active', !activePageId && currentScene.id === 'home');
+}
+
+function closeFloatingDrawers(except = null) {
+  if (except !== 'controls') controlsPanel?.classList.add('hidden');
+  if (except !== 'music') musicPanel?.classList.add('hidden');
+  if (except !== 'zones') {
+    zonesPanel?.classList.add('hidden');
+    navZonesBtn?.setAttribute('aria-expanded', 'false');
+  }
+  if (except !== 'coop') coopPanel?.classList.add('hidden');
+}
+
+function applyHomeRoomCollisions() {
+  const home = scenes.home;
+  if (!home) return;
+  for (let r = 2; r < home.rows - 1; r++) {
+    for (let c = 1; c < home.cols - 1; c++) {
+      home.collisions[r][c] = false;
+    }
+  }
+  const rs = getRoomState();
+  const byId = new Map(FURNITURE_CATALOG.map((item) => [item.id, item]));
+  for (const placed of rs.placed) {
+    const meta = byId.get(placed.id);
+    if (meta?.solid && home.collisions[placed.row]?.[placed.col] !== undefined) {
+      home.collisions[placed.row][placed.col] = true;
+    }
+  }
+  if (currentScene?.id === 'home') {
+    rebuildBoundaries(home);
+  }
 }
 
 function switchScene(targetSceneId, targetCol, targetRow, targetDir = 'down') {
@@ -359,18 +457,33 @@ function switchScene(targetSceneId, targetCol, targetRow, targetDir = 'down') {
   closeDialogue();
   closePage();
   closeArcade();
+  closeRpgModal();
+  closeDawModal();
+  closeFloatingDrawers();
   audio.playDoor();
   transitionOverlay.classList.add('active');
 
   setTimeout(() => {
     currentScene = nextScene;
+    if (currentScene.id === 'home') {
+      applyHomeRoomCollisions();
+    }
     rebuildBoundaries(currentScene);
     player.x = targetCol * TILE_SIZE;
     player.y = targetRow * TILE_SIZE - 16;
     player.dir = targetDir;
     player.moving = false;
+    petFollower.x = player.x - 24;
+    petFollower.y = player.y + 38;
+    playerTrailParticles.length = 0;
+    trailSpawnTimer = 0;
     doorCooldown = 0.7;
     currentNearby = null;
+    if (currentScene.id !== 'home') {
+      roomEditMode = false;
+    }
+    syncRoomToolbarUi();
+    markZoneVisited(currentScene.id);
     updateZoneLabel();
     updateNavHighlight();
 
@@ -482,6 +595,7 @@ function updateDialogueAffectionUi(npc) {
   if (!npc) {
     dialogueAffection?.classList.add('hidden');
     dialogueActions?.classList.add('hidden');
+    bondSecretBtn?.classList.add('hidden');
     return;
   }
   const aff = getAffection(npc.id);
@@ -495,6 +609,7 @@ function updateDialogueAffectionUi(npc) {
   if (bondMusicBtn) {
     bondMusicBtn.textContent = audio.isMusicPlaying() ? '🎵 再生中の曲をシェア (+14)' : '🎵 音楽をシェア (+10)';
   }
+  bondSecretBtn?.classList.toggle('hidden', aff.level < 5);
 }
 
 function interactWithNpc(npc) {
@@ -739,34 +854,7 @@ function openPage(pageId, { viaDoor = false, initialTab = 'build' } = {}) {
 
     pageBody.querySelectorAll('.devlog-warp-btn[data-warp]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const dest = btn.dataset.warp;
-        if (dest === 'hut') {
-          switchScene('hut', scenes.hut.spawn.col, scenes.hut.spawn.row, 'up');
-        } else if (dest === 'observatory') {
-          const os = scenes.observatory.spawn || { col: 11, row: 14.5 };
-          switchScene('observatory', os.col, os.row, 'up');
-        } else if (dest === 'aero') {
-          const as = scenes.aero.spawn || { col: 25.5, row: 11.0 };
-          switchScene('aero', as.col, as.row, 'left');
-        } else if (dest === 'cyber') {
-          const cs = scenes.cyber.spawn || { col: 3.5, row: 11.0 };
-          switchScene('cyber', cs.col, cs.row, 'right');
-        } else if (dest === 'harbor') {
-          const hs = scenes.overworld.harborSpawn || { col: 15.5, row: 28.5 };
-          if (currentScene.id !== 'overworld') {
-            switchScene('overworld', hs.col, hs.row, 'down');
-          } else {
-            closePage();
-            closeDialogue();
-            player.x = hs.col * TILE_SIZE;
-            player.y = hs.row * TILE_SIZE - 16;
-            player.dir = 'down';
-            doorCooldown = 0.6;
-            updateZoneLabel();
-            updateNavHighlight();
-            audio.playBlip(640, 0.06);
-          }
-        }
+        warpToZone(btn.dataset.warp);
       });
     });
 
@@ -955,8 +1043,10 @@ function openArcade(cabinet, { fromBuildingId = null } = {}) {
   arcadeBackdrop.classList.remove('hidden');
   audio.playDoor();
 
+  let sessionBestScore = 0;
   const controller = launchMinigame(cabinet.id, arcadeCanvas, {
     onScore: (score) => {
+      sessionBestScore = Math.max(sessionBestScore, Number(score) || 0);
       arcadeScoreEl.textContent = String(score);
     },
     onBestScore: (best) => {
@@ -968,7 +1058,7 @@ function openArcade(cabinet, { fromBuildingId = null } = {}) {
     audio
   });
 
-  activeArcade = { gameId: cabinet.id, controller };
+  activeArcade = { gameId: cabinet.id, controller, getSessionScore: () => sessionBestScore };
 }
 
 let arcadeEnteredNativeFs = false;
@@ -1041,6 +1131,8 @@ document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
 function closeArcade() {
   if (!activeArcade) return;
   const fromBuildingId = openedFromBuildingId;
+  const finishedGameId = activeArcade.gameId;
+  const sessionScore = activeArcade.getSessionScore ? activeArcade.getSessionScore() : 0;
   openedFromBuildingId = null;
   setArcadeFullscreen(false);
   activeArcade.controller.destroy();
@@ -1049,6 +1141,12 @@ function closeArcade() {
   clearMovementKeys();
   audio.playClose();
   doorCooldown = Math.max(doorCooldown, 0.5);
+
+  const rewardRes = recordGamePlayed(finishedGameId, sessionScore);
+  updateCoinsUi();
+  if (rewardRes.coinsEarned > 0) {
+    showToast(`+${rewardRes.coinsEarned} 🪙 Coins earned!`);
+  }
 
   if (fromBuildingId) {
     const b = currentScene.buildings.find((item) => item.id === fromBuildingId);
@@ -1088,14 +1186,20 @@ window.addEventListener('keydown', (e) => {
         closeArcade();
       }
     }
+    else if (rpgBackdrop && !rpgBackdrop.classList.contains('hidden')) closeRpgModal();
+    else if (dawBackdrop && !dawBackdrop.classList.contains('hidden')) closeDawModal();
     else if (activePageId) closePage();
     else if (activeDialogue) closeDialogue();
-    else controlsPanel.classList.add('hidden');
+    else closeFloatingDrawers();
     return;
   }
 
-  // Minigame owns keyboard input while open
-  if (activeArcade || activePageId) return;
+  // Minigame or modal owns keyboard input while open
+  const modalOpen =
+    Boolean(activeArcade || activePageId) ||
+    Boolean(rpgBackdrop && !rpgBackdrop.classList.contains('hidden')) ||
+    Boolean(dawBackdrop && !dawBackdrop.classList.contains('hidden'));
+  if (modalOpen) return;
 
   if (e.key === ' ' || e.key === 'Enter' || e.key === 'e' || e.key === 'E') {
     e.preventDefault();
@@ -1188,23 +1292,600 @@ navLinks.forEach((btn) => {
   btn.addEventListener('click', () => {
     closeDialogue();
     closeArcade();
+    closeRpgModal();
+    closeDawModal();
+    closeFloatingDrawers();
     audio.playBlip(580, 0.05);
     openPage(btn.dataset.page, { viaDoor: false });
   });
 });
 
-navArcadeBtn.addEventListener('click', () => {
-  if (currentScene.id === 'hut') {
-    closePage();
-    closeDialogue();
-    closeArcade();
-    player.x = scenes.hut.spawn.col * TILE_SIZE;
-    player.y = scenes.hut.spawn.row * TILE_SIZE - 16;
-    player.dir = 'up';
-    audio.playBlip(680, 0.06);
-  } else {
-    switchScene('hut', scenes.hut.spawn.col, scenes.hut.spawn.row, 'up');
+// ==================== WAVE 1: RPG, CABIN ROOM BUILDER, CO-OP & PIXEL DAW ====================
+const playerTrailParticles = [];
+let trailSpawnTimer = 0;
+const petFollower = { x: player.x - 24, y: player.y + 38 };
+let roomEditMode = false;
+let roomEraseMode = false;
+let selectedFurnitureId = 'cozyBed';
+let hoverTile = null;
+let activeRpgTab = 'style';
+let dawController = null;
+let activeToastEl = null;
+let activeToastTimer = null;
+let localChatBubble = { text: '', timer: 0 };
+
+function showToast(msg) {
+  if (typeof document === 'undefined' || !document.body) return;
+  if (activeToastTimer) clearTimeout(activeToastTimer);
+  if (activeToastEl) activeToastEl.remove();
+  const el = document.createElement('div');
+  el.className = 'rpg-toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  activeToastEl = el;
+  activeToastTimer = setTimeout(() => {
+    el.remove();
+    if (activeToastEl === el) activeToastEl = null;
+  }, 2600);
+}
+
+function updateCoinsUi() {
+  const rpg = getRpgState();
+  if (navCoinsBadge) navCoinsBadge.textContent = `🪙 ${rpg.coins}`;
+  if (rpgModalCoins) rpgModalCoins.textContent = `🪙 ${rpg.coins} Coins`;
+}
+
+// Initial coin sync from any existing arcade high scores
+{
+  const hs = getHighScores();
+  const sum = Object.values(hs).reduce((acc, v) => acc + (Number(v) || 0), 0);
+  syncRetroHighScoreCoins(sum);
+  updateCoinsUi();
+  applyHomeRoomCollisions();
+}
+
+function warpToZone(dest) {
+  closeFloatingDrawers();
+  if (dest === 'town') {
+    teleportToSquare();
+    return;
   }
+  if (dest === 'hut') {
+    switchScene('hut', scenes.hut.spawn.col, scenes.hut.spawn.row, 'up');
+    return;
+  }
+  if (dest === 'observatory') {
+    const os = scenes.observatory.spawn || { col: 11, row: 14.5 };
+    switchScene('observatory', os.col, os.row, 'up');
+    return;
+  }
+  if (dest === 'aero') {
+    const as = scenes.aero.spawn || { col: 25.5, row: 11.0 };
+    switchScene('aero', as.col, as.row, 'left');
+    return;
+  }
+  if (dest === 'cyber') {
+    const cs = scenes.cyber.spawn || { col: 3.5, row: 11.0 };
+    switchScene('cyber', cs.col, cs.row, 'right');
+    return;
+  }
+  if (dest === 'home') {
+    const hs = scenes.home.spawn || { col: 9.5, row: 12.5 };
+    switchScene('home', hs.col, hs.row, 'up');
+    return;
+  }
+  if (dest === 'harbor') {
+    const hb = scenes.overworld.harborSpawn || { col: 15.5, row: 28.5 };
+    if (currentScene.id !== 'overworld') {
+      switchScene('overworld', hb.col, hb.row, 'down');
+    } else {
+      closePage();
+      closeDialogue();
+      closeArcade();
+      player.x = hb.col * TILE_SIZE;
+      player.y = hb.row * TILE_SIZE - 16;
+      player.dir = 'down';
+      doorCooldown = 0.6;
+      updateZoneLabel();
+      updateNavHighlight();
+      audio.playBlip(640, 0.06);
+    }
+  }
+}
+
+function computeQuestMetrics() {
+  const hs = getHighScores();
+  const totalHighScore = Object.values(hs).reduce((acc, v) => acc + (Number(v) || 0), 0);
+  const metCount = getMetAiChans().length;
+  const rpg = getRpgState();
+  const totalOwnedCosmetics =
+    rpg.owned.skin.length + rpg.owned.hat.length + rpg.owned.trail.length + rpg.owned.pet.length;
+  let maxNpcLevel = 1;
+  for (const entry of Object.values(getAffectionSummary ? {} : {})) {
+    void entry;
+  }
+  const allNpcIds = [
+    'claude','clawd','gpt','deepseek','qwen','glm','kimi','mistral','muse','minimax',
+    'doubao','grok','captain','sailor','retroKai','astronomerNova','aqua','vista','vex','zero'
+  ];
+  for (const id of allNpcIds) {
+    const lv = getAffection(id).level;
+    if (lv > maxNpcLevel) maxNpcLevel = lv;
+  }
+  const fishSpecies = getFishDex().caughtIds.length;
+  const placedFurnitureCount = getRoomState().placed.length;
+  return {
+    totalHighScore,
+    metCount,
+    maxNpcLevel,
+    fishSpecies,
+    totalOwnedCosmetics,
+    placedFurnitureCount
+  };
+}
+
+function renderCosmeticSection(title, category, items, state) {
+  const sec = document.createElement('div');
+  const h = document.createElement('h3');
+  h.className = 'rpg-section-title';
+  h.textContent = title;
+  const grid = document.createElement('div');
+  grid.className = 'rpg-shop-grid';
+
+  for (const item of items) {
+    const owned = state.owned[category].includes(item.id);
+    const equipped = state.equipped[category] === item.id;
+    const card = document.createElement('div');
+    card.className = 'rpg-item-card';
+    card.style.setProperty('--card-accent', item.accent || '#ec4899');
+    const nameEl = document.createElement('h4');
+    nameEl.textContent = item.name;
+    const descEl = document.createElement('p');
+    descEl.textContent = item.desc;
+    const footer = document.createElement('div');
+    footer.className = 'rpg-item-footer';
+    const priceEl = document.createElement('strong');
+    priceEl.textContent = item.price === 0 ? 'FREE' : `🪙 ${item.price}`;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = equipped ? 'secondary-btn room-btn' : 'primary-btn room-btn';
+    if (equipped) {
+      btn.textContent = '✓ Equipped';
+      btn.disabled = true;
+    } else if (owned) {
+      btn.textContent = 'Equip';
+      btn.addEventListener('click', () => {
+        equipCosmetic(category, item.id);
+        audio.playPickup();
+        renderRpgModal();
+      });
+    } else {
+      btn.textContent = `Buy 🪙 ${item.price}`;
+      btn.disabled = state.coins < item.price;
+      btn.addEventListener('click', () => {
+        const res = buyCosmetic(category, item.id);
+        if (res.ok) {
+          equipCosmetic(category, item.id);
+          audio.playWin();
+          updateCoinsUi();
+          showToast(`Unlocked & equipped ${item.name}!`);
+        } else {
+          audio.playHit();
+        }
+        renderRpgModal();
+      });
+    }
+    footer.append(priceEl, btn);
+    card.append(nameEl, descEl, footer);
+    grid.appendChild(card);
+  }
+  sec.append(h, grid);
+  return sec;
+}
+
+function renderRpgModal() {
+  if (!rpgModalBody) return;
+  const state = getRpgState();
+  updateCoinsUi();
+  rpgModalBody.innerHTML = '';
+
+  if (activeRpgTab === 'style') {
+    rpgModalBody.append(
+      renderCosmeticSection('✨ Skins & Auras', 'skin', SKINS, state),
+      renderCosmeticSection('👑 Hats & Visors', 'hat', HATS, state)
+    );
+    return;
+  }
+
+  if (activeRpgTab === 'companions') {
+    rpgModalBody.append(
+      renderCosmeticSection('🐾 Pet Companions', 'pet', PETS, state),
+      renderCosmeticSection('🌠 Footstep Trails', 'trail', TRAILS, state)
+    );
+    return;
+  }
+
+  if (activeRpgTab === 'quests') {
+    const metrics = computeQuestMetrics();
+    const statuses = getQuestStatuses(metrics);
+    const grid = document.createElement('div');
+    grid.className = 'rpg-shop-grid';
+    for (const q of statuses) {
+      const card = document.createElement('div');
+      card.className = 'rpg-quest-card';
+      card.style.setProperty('--card-accent', q.claimed ? '#22c55e' : q.claimable ? '#facc15' : '#8b5cf6');
+      const h = document.createElement('h4');
+      h.textContent = q.title;
+      const p = document.createElement('p');
+      p.textContent = q.desc;
+      const bar = document.createElement('div');
+      bar.className = 'rpg-quest-bar';
+      const fill = document.createElement('div');
+      fill.className = 'rpg-quest-fill';
+      const pct = Math.min(100, Math.round((Math.min(q.progress, q.target) / Math.max(1, q.target)) * 100));
+      fill.style.width = `${pct}%`;
+      bar.appendChild(fill);
+      const footer = document.createElement('div');
+      footer.className = 'rpg-quest-footer';
+      const prog = document.createElement('span');
+      prog.style.fontSize = '11.5px';
+      prog.textContent = `${Math.min(q.progress, q.target)} / ${q.target} • +${q.reward} 🪙`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = q.claimable ? 'primary-btn room-btn' : 'secondary-btn room-btn';
+      if (q.claimed) {
+        btn.textContent = '✓ Claimed';
+        btn.disabled = true;
+      } else if (q.claimable) {
+        btn.textContent = `Claim +${q.reward} 🪙`;
+        btn.addEventListener('click', () => {
+          const res = claimQuest(q.id, computeQuestMetrics());
+          if (res.ok) {
+            audio.playWin();
+            updateCoinsUi();
+            showToast(`Quest cleared! +${res.reward} 🪙`);
+            renderRpgModal();
+          }
+        });
+      } else {
+        btn.textContent = 'In Progress';
+        btn.disabled = true;
+      }
+      footer.append(prog, btn);
+      card.append(h, p, bar, footer);
+      grid.appendChild(card);
+    }
+    rpgModalBody.appendChild(grid);
+    return;
+  }
+
+  // 'bonds' tab — 好感度 Lv.5 絆MAX Epilogues & progress
+  const grid = document.createElement('div');
+  grid.className = 'rpg-shop-grid';
+  const npcList = [
+    ['claude', 'Claude'], ['gpt', 'GPT'], ['deepseek', 'DeepSeek'], ['qwen', 'Qwen'],
+    ['glm', 'GLM'], ['kimi', 'Kimi'], ['doubao', 'Doubao'], ['grok', 'Grok'],
+    ['aqua', 'Aqua'], ['vista', 'Vista'], ['vex', 'Vex'], ['zero', 'Zero']
+  ];
+  for (const [npcId, npcName] of npcList) {
+    const aff = getAffection(npcId);
+    const unlocked = aff.level >= 5;
+    const epi = getKizunaEpilogue(npcId, npcName);
+    const card = document.createElement('div');
+    card.className = 'rpg-bond-card';
+    card.style.setProperty('--card-accent', unlocked ? '#f59e0b' : '#f43f5e');
+    const h = document.createElement('h4');
+    h.textContent = `${npcName} • Lv.${aff.level} ${aff.heartsStr}`;
+    const p = document.createElement('p');
+    if (unlocked) {
+      p.textContent = `【${epi.title}】${epi.keepsake} — ${epi.story}`;
+    } else {
+      p.textContent = `好感度 ${aff.points}/100（Lv.5 絆MAX で特別エピローグ＆記念品を解放！プレゼント: ${aff.profile?.favoriteGift || '🎁'}）`;
+    }
+    card.append(h, p);
+    grid.appendChild(card);
+  }
+  rpgModalBody.appendChild(grid);
+}
+
+function openRpgModal(tab = null) {
+  if (!rpgBackdrop) return;
+  if (tab) activeRpgTab = tab;
+  closeFloatingDrawers();
+  closeDialogue();
+  closePage();
+  rpgBackdrop.querySelectorAll('.devlog-tab[data-rpg-tab]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.rpgTab === activeRpgTab);
+  });
+  renderRpgModal();
+  rpgBackdrop.classList.remove('hidden');
+  audio.playBlip(640, 0.05);
+}
+
+function closeRpgModal() {
+  if (!rpgBackdrop || rpgBackdrop.classList.contains('hidden')) return;
+  rpgBackdrop.classList.add('hidden');
+  audio.playClose();
+}
+
+rpgBackdrop?.querySelectorAll('.devlog-tab[data-rpg-tab]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    activeRpgTab = btn.dataset.rpgTab;
+    rpgBackdrop.querySelectorAll('.devlog-tab[data-rpg-tab]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.rpgTab === activeRpgTab);
+    });
+    audio.playBlip(580, 0.04);
+    renderRpgModal();
+  });
+});
+
+rpgCloseBtn?.addEventListener('click', closeRpgModal);
+rpgBackdrop?.addEventListener('click', (e) => {
+  if (e.target === rpgBackdrop) closeRpgModal();
+});
+
+navRpgBtn?.addEventListener('click', () => openRpgModal());
+
+function openDawModal() {
+  if (!dawBackdrop || !pixelDawRoot) return;
+  closeFloatingDrawers();
+  closeDialogue();
+  closePage();
+  if (!dawController) {
+    dawController = createPixelDaw(pixelDawRoot, { audio });
+  }
+  dawController.open?.();
+  dawBackdrop.classList.remove('hidden');
+  audio.playBlip(680, 0.05);
+}
+
+function closeDawModal() {
+  if (!dawBackdrop || dawBackdrop.classList.contains('hidden')) return;
+  dawController?.stop?.();
+  dawController?.close?.();
+  dawBackdrop.classList.add('hidden');
+  audio.playClose();
+}
+
+musicOpenDawBtn?.addEventListener('click', openDawModal);
+dawCloseBtn?.addEventListener('click', closeDawModal);
+dawBackdrop?.addEventListener('click', (e) => {
+  if (e.target === dawBackdrop) closeDawModal();
+});
+
+function renderRoomPalette() {
+  if (!roomPalette) return;
+  const rs = getRoomState();
+  const coins = getRpgState().coins;
+  roomPalette.innerHTML = '';
+  for (const item of FURNITURE_CATALOG) {
+    const owned = rs.owned.includes(item.id);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'room-item-btn';
+    if (!roomEraseMode && owned && selectedFurnitureId === item.id) {
+      btn.classList.add('selected');
+    }
+    if (!owned) btn.classList.add('locked');
+    btn.textContent = owned ? item.name : `🔒 ${item.name} (🪙${item.price})`;
+    btn.addEventListener('click', () => {
+      if (owned) {
+        roomEraseMode = false;
+        selectedFurnitureId = item.id;
+        syncRoomToolbarUi();
+      } else {
+        const res = buyFurniture(item.id, (cost) => spendCoins(cost));
+        if (res.ok) {
+          roomEraseMode = false;
+          selectedFurnitureId = item.id;
+          audio.playWin();
+          updateCoinsUi();
+          showToast(`Bought ${item.name} for My Cabin!`);
+          syncRoomToolbarUi();
+        } else {
+          audio.playHit();
+          showToast(`Need 🪙 ${item.price} Coins (you have ${coins})`);
+        }
+      }
+    });
+    roomPalette.appendChild(btn);
+  }
+}
+
+function syncRoomToolbarUi() {
+  const inHome = currentScene.id === 'home';
+  roomToolbar?.classList.toggle('hidden', !inHome);
+  if (!inHome) return;
+  roomEditToggle?.classList.toggle('active', roomEditMode);
+  roomEditToggle.textContent = roomEditMode ? '✓ Done Editing' : '🛠️ Edit Room';
+  roomEraseToggle?.classList.toggle('hidden', !roomEditMode);
+  roomEraseToggle?.classList.toggle('active', roomEraseMode);
+  roomClearBtn?.classList.toggle('hidden', !roomEditMode);
+  roomPalette?.classList.toggle('hidden', !roomEditMode);
+  if (roomBuilderHint) {
+    roomBuilderHint.textContent = roomEditMode
+      ? roomEraseMode
+        ? 'Click any placed furniture item to remove it'
+        : `Click floor inside cabin to place: ${FURNITURE_CATALOG.find((i) => i.id === selectedFurnitureId)?.name || ''}`
+      : 'Click Edit Room to buy & arrange furniture in My Cabin!';
+  }
+  if (roomEditMode) renderRoomPalette();
+}
+
+roomEditToggle?.addEventListener('click', () => {
+  roomEditMode = !roomEditMode;
+  if (!roomEditMode) roomEraseMode = false;
+  audio.playBlip(620, 0.05);
+  syncRoomToolbarUi();
+});
+
+roomEraseToggle?.addEventListener('click', () => {
+  roomEraseMode = !roomEraseMode;
+  audio.playBlip(520, 0.05);
+  syncRoomToolbarUi();
+});
+
+roomClearBtn?.addEventListener('click', () => {
+  clearRoom();
+  applyHomeRoomCollisions();
+  audio.playClose();
+  showToast('Cleared cabin floor!');
+  syncRoomToolbarUi();
+});
+
+// Multiplayer Co-op Setup
+function renderCoopUi(snapshot) {
+  if (!snapshot) return;
+  const st = snapshot.status;
+  if (coopStatusLine) {
+    coopStatusLine.textContent = st.roomCode ? `${st.statusText} (${st.roomCode})` : st.statusText;
+  }
+  coopCopyBtn?.classList.toggle('hidden', !st.roomCode);
+  coopLeaveBtn?.classList.toggle('hidden', st.mode === 'offline');
+  coopVirtualBtn?.classList.toggle('active', Boolean(st.virtualFriend));
+  if (coopVirtualBtn) {
+    coopVirtualBtn.textContent = st.virtualFriend
+      ? '🤖 Remove Virtual Friend (PixelBuddy)'
+      : '🤖 Spawn Virtual Friend (Offline Demo)';
+  }
+  if (navCoopBadge) {
+    navCoopBadge.textContent = String(st.peerCount || 0);
+    navCoopBadge.classList.toggle('hidden', !st.peerCount);
+  }
+  if (coopPeerCount) coopPeerCount.textContent = String(snapshot.peers.length);
+  if (coopPeerList) {
+    coopPeerList.innerHTML = '';
+    if (snapshot.peers.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'coop-empty';
+      empty.textContent = 'No friends connected yet.';
+      coopPeerList.appendChild(empty);
+    } else {
+      for (const p of snapshot.peers) {
+        const row = document.createElement('div');
+        row.className = 'coop-peer-item';
+        const label = document.createElement('span');
+        label.textContent = `${p.isVirtual ? '🤖 ' : ''}${p.name} · ${getZoneName(p.sceneId, p.x / TILE_SIZE, p.y / TILE_SIZE)}`;
+        const warp = document.createElement('button');
+        warp.type = 'button';
+        warp.className = 'coop-warp-btn';
+        warp.textContent = 'Warp';
+        warp.addEventListener('click', () => {
+          const targetCol = Math.max(1, (p.x || 240) / TILE_SIZE);
+          const targetRow = Math.max(2, (p.y || 240) / TILE_SIZE);
+          if (scenes[p.sceneId]) {
+            switchScene(p.sceneId, targetCol, targetRow, 'down');
+          }
+        });
+        row.append(label, warp);
+        coopPeerList.appendChild(row);
+      }
+    }
+  }
+  if (coopChatLog) {
+    coopChatLog.innerHTML = '';
+    for (const msg of snapshot.chatLog) {
+      const line = document.createElement('div');
+      const strong = document.createElement('strong');
+      strong.textContent = `${msg.name}: `;
+      const span = document.createElement('span');
+      span.textContent = msg.text;
+      line.append(strong, span);
+      coopChatLog.appendChild(line);
+    }
+    coopChatLog.scrollTop = coopChatLog.scrollHeight;
+  }
+}
+
+const mp = new MultiplayerManager({
+  name: coopNameInput?.value || 'Trainer',
+  onUpdate: renderCoopUi
+});
+renderCoopUi({ status: mp.getStatus(), peers: mp.getAllPeers(), chatLog: mp.getChatLog() });
+
+const initialRoom = getRoomCodeFromUrl();
+if (initialRoom && coopCodeInput) {
+  coopCodeInput.value = initialRoom;
+  coopPanel?.classList.remove('hidden');
+  mp.joinRoom(initialRoom).catch(() => {});
+}
+
+coopNameInput?.addEventListener('change', () => mp.setName(coopNameInput.value));
+coopCreateBtn?.addEventListener('click', async () => {
+  mp.setName(coopNameInput?.value || 'Trainer');
+  const res = await mp.createRoom();
+  if (!res.ok && res.error) showToast(`Co-op: ${res.error}`);
+});
+coopCopyBtn?.addEventListener('click', async () => {
+  const code = mp.getStatus().roomCode;
+  if (!code) return;
+  const url = buildInviteUrl(code);
+  try {
+    await navigator.clipboard?.writeText?.(url);
+    showToast(`Copied invite link for ${code}!`);
+  } catch {
+    showToast(`Room code: ${code}`);
+  }
+});
+coopJoinBtn?.addEventListener('click', async () => {
+  mp.setName(coopNameInput?.value || 'Trainer');
+  const res = await mp.joinRoom(coopCodeInput?.value || '');
+  if (!res.ok && res.error) showToast(`Co-op: ${res.error}`);
+});
+coopLeaveBtn?.addEventListener('click', () => mp.leaveRoom());
+coopVirtualBtn?.addEventListener('click', () => {
+  const on = mp.toggleVirtualFriend(currentScene.id, player.x, player.y);
+  audio.playBlip(on ? 720 : 420, 0.05);
+});
+coopPanel?.querySelectorAll('.coop-emote-btn[data-emote]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    mp.sendEmote(btn.dataset.emote);
+    localChatBubble = { text: btn.dataset.emote, timer: 4.5 };
+    audio.playBlip(760, 0.04);
+  });
+});
+coopChatForm?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const txt = coopChatInput?.value || '';
+  if (mp.sendChat(txt)) {
+    localChatBubble = { text: txt.trim().slice(0, 48), timer: 5.0 };
+    coopChatInput.value = '';
+    audio.playDialogue();
+  }
+});
+
+// Top Navbar Drawers & Zone Atlas Wiring
+navZonesBtn?.addEventListener('click', () => {
+  const opening = zonesPanel?.classList.contains('hidden');
+  closeFloatingDrawers('zones');
+  zonesPanel?.classList.toggle('hidden');
+  navZonesBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+});
+closeZonesBtn?.addEventListener('click', () => closeFloatingDrawers());
+zonesPanel?.querySelectorAll('[data-zone-warp]').forEach((btn) => {
+  btn.addEventListener('click', () => warpToZone(btn.dataset.zoneWarp));
+});
+
+navHomeBtn?.addEventListener('click', () => warpToZone('home'));
+
+navCoopBtn?.addEventListener('click', () => {
+  closeFloatingDrawers('coop');
+  coopPanel?.classList.toggle('hidden');
+});
+closeCoopBtn?.addEventListener('click', () => closeFloatingDrawers());
+
+bondSecretBtn?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (!activeDialogue?.npc) return;
+  const npc = activeDialogue.npc;
+  const epi = getKizunaEpilogue(npc.id, npc.name);
+  audio.playWin();
+  activeDialogue.lines = [
+    `★ 絆MAX エピローグ【${epi.title}】\n記念品: ${epi.keepsake}`,
+    epi.story
+  ];
+  activeDialogue.index = 0;
+  dialogueText.textContent = activeDialogue.lines[0];
 });
 
 function interactWeatherPedestal() {
@@ -1407,80 +2088,12 @@ function interactCyberDeck() {
   ]);
 }
 
-navHarborBtn?.addEventListener('click', () => {
-  const hs = scenes.overworld.harborSpawn || { col: 15.5, row: 28.5 };
-  if (currentScene.id !== 'overworld') {
-    switchScene('overworld', hs.col, hs.row, 'down');
-    return;
-  }
-  closePage();
-  closeDialogue();
-  closeArcade();
-  player.x = hs.col * TILE_SIZE;
-  player.y = hs.row * TILE_SIZE - 16;
-  player.dir = 'down';
-  updateZoneLabel();
-  updateNavHighlight();
-  audio.playBlip(640, 0.06);
-});
-
-navSkyBtn?.addEventListener('click', () => {
-  const os = scenes.observatory.spawn || { col: 11, row: 14.5 };
-  if (currentScene.id !== 'observatory') {
-    switchScene('observatory', os.col, os.row, 'up');
-    return;
-  }
-  closePage();
-  closeDialogue();
-  closeArcade();
-  player.x = os.col * TILE_SIZE;
-  player.y = os.row * TILE_SIZE - 16;
-  player.dir = 'up';
-  updateZoneLabel();
-  updateNavHighlight();
-  audio.playBlip(720, 0.06);
-});
-
-navAeroBtn?.addEventListener('click', () => {
-  const as = scenes.aero.spawn || { col: 25.5, row: 11.0 };
-  if (currentScene.id !== 'aero') {
-    switchScene('aero', as.col, as.row, 'left');
-    return;
-  }
-  closePage();
-  closeDialogue();
-  closeArcade();
-  player.x = as.col * TILE_SIZE;
-  player.y = as.row * TILE_SIZE - 16;
-  player.dir = 'left';
-  updateZoneLabel();
-  updateNavHighlight();
-  audio.playBubblePop();
-});
-
-navCyberBtn?.addEventListener('click', () => {
-  const cs = scenes.cyber.spawn || { col: 3.5, row: 11.0 };
-  if (currentScene.id !== 'cyber') {
-    switchScene('cyber', cs.col, cs.row, 'right');
-    return;
-  }
-  closePage();
-  closeDialogue();
-  closeArcade();
-  player.x = cs.col * TILE_SIZE;
-  player.y = cs.row * TILE_SIZE - 16;
-  player.dir = 'right';
-  updateZoneLabel();
-  updateNavHighlight();
-  audio.playCyberZap();
-});
-
 brandBtn.addEventListener('click', teleportToSquare);
 
 fullscreenToggle.addEventListener('click', togglePageFullscreen);
 
 musicToggle?.addEventListener('click', () => {
-  controlsPanel.classList.add('hidden');
+  closeFloatingDrawers('music');
   musicPanel?.classList.toggle('hidden');
 });
 
@@ -1494,14 +2107,26 @@ soundToggle.addEventListener('click', () => {
 });
 
 helpToggle.addEventListener('click', () => {
-  musicPanel?.classList.add('hidden');
+  closeFloatingDrawers('controls');
   controlsPanel.classList.toggle('hidden');
 });
 closeControls.addEventListener('click', () => {
   controlsPanel.classList.add('hidden');
 });
 
-// Mouse click directly on buildings / arcade cabinets / NPCs / signs
+canvas.addEventListener('mousemove', (e) => {
+  if (currentScene.id !== 'home' || !roomEditMode) {
+    hoverTile = null;
+    return;
+  }
+  const rect = canvas.getBoundingClientRect();
+  const { camX, camY } = getCamera();
+  const wx = e.clientX - rect.left + camX;
+  const wy = e.clientY - rect.top + camY;
+  hoverTile = { col: Math.floor(wx / TILE_SIZE), row: Math.floor(wy / TILE_SIZE) };
+});
+
+// Mouse click directly on buildings / arcade cabinets / NPCs / signs / Cabin Builder tiles
 canvas.addEventListener('click', (e) => {
   if (activePageId || activeArcade || isTransitioning) return;
   if (activeDialogue) {
@@ -1513,6 +2138,28 @@ canvas.addEventListener('click', (e) => {
   const { camX, camY } = getCamera();
   const wx = e.clientX - rect.left + camX;
   const wy = e.clientY - rect.top + camY;
+
+  if (currentScene.id === 'home' && roomEditMode) {
+    const tCol = Math.floor(wx / TILE_SIZE);
+    const tRow = Math.floor(wy / TILE_SIZE);
+    if (roomEraseMode) {
+      const rem = removeFurnitureAt(tCol, tRow);
+      if (rem.ok) {
+        applyHomeRoomCollisions();
+        audio.playClose();
+      }
+    } else {
+      const pRes = placeFurniture(tCol, tRow, selectedFurnitureId);
+      if (pRes.ok) {
+        applyHomeRoomCollisions();
+        audio.playPickup();
+      } else {
+        audio.playHit();
+        showToast(pRes.reason || 'Cannot place there');
+      }
+    }
+    return;
+  }
 
   // Clicked an arcade cabinet inside the hut?
   if (currentScene.arcades) {
@@ -1903,6 +2550,10 @@ function updateZoneLabel() {
       syncMusicUi();
     }
   }
+  if (currentScene.id === 'overworld') {
+    if (row >= 25) markZoneVisited('harbor');
+    else if (col >= 29) markZoneVisited('wilderness');
+  }
   updateNavHighlight();
 }
 
@@ -1912,6 +2563,8 @@ function update(dt) {
   if (doorCooldown > 0) doorCooldown = Math.max(0, doorCooldown - dt);
   if (stepSoundTimer > 0) stepSoundTimer = Math.max(0, stepSoundTimer - dt);
 
+  updateAndDrawTrails(null, playerTrailParticles, dt, 0, 0);
+
   for (let i = heartParticles.length - 1; i >= 0; i--) {
     heartParticles[i].life += dt;
     if (heartParticles[i].life >= heartParticles[i].maxLife) {
@@ -1919,7 +2572,17 @@ function update(dt) {
     }
   }
 
-  if (activeDialogue || activePageId || activeArcade || isTransitioning) {
+  mp.update(dt, currentScene.id, player.x, player.y);
+  if (localChatBubble.timer > 0) {
+    localChatBubble.timer = Math.max(0, localChatBubble.timer - dt);
+  }
+
+  const modalPaused =
+    Boolean(activeDialogue || activePageId || activeArcade || isTransitioning) ||
+    Boolean(rpgBackdrop && !rpgBackdrop.classList.contains('hidden')) ||
+    Boolean(dawBackdrop && !dawBackdrop.classList.contains('hidden'));
+
+  if (modalPaused) {
     player.moving = false;
     player.updateAnimation(dt);
     return;
@@ -1975,6 +2638,43 @@ function update(dt) {
   player.updateAnimation(dt);
   updateZoneLabel();
   currentNearby = findNearbyInteractable();
+
+  const rpgState = getRpgState();
+  // Pet companion smoothly follows behind the player
+  const petOffsetX = player.dir === 'right' ? -24 : player.dir === 'left' ? 56 : -14;
+  const petOffsetY = player.dir === 'down' ? 16 : 44;
+  const targetPetX = player.x + petOffsetX;
+  const targetPetY = player.y + petOffsetY;
+  const petLerp = Math.min(1, dt * 6.5);
+  petFollower.x += (targetPetX - petFollower.x) * petLerp;
+  petFollower.y += (targetPetY - petFollower.y) * petLerp;
+
+  // Spawn equipped footstep trail particles while moving
+  if (player.moving && rpgState.equipped.trail !== 'none') {
+    trailSpawnTimer -= dt;
+    if (trailSpawnTimer <= 0) {
+      trailSpawnTimer = 0.055;
+      spawnTrailParticle(
+        playerTrailParticles,
+        player.x + player.width / 2,
+        player.y + 52,
+        rpgState.equipped.trail
+      );
+    }
+  }
+
+  mp.sendLocalState({
+    sceneId: currentScene.id,
+    x: player.x,
+    y: player.y,
+    facing: player.dir,
+    moving: player.moving,
+    walkFrame: player.frameIndex,
+    name: mp.localName,
+    skin: rpgState.equipped.skin,
+    hat: rpgState.equipped.hat,
+    pet: rpgState.equipped.pet
+  });
 
   // Check scene portals (Forest Hut door + Hut Exit Mat) and town website doors
   if (doorCooldown === 0) {
@@ -2402,7 +3102,7 @@ function render() {
   }
 
   // Exit Mat / Staircase / Bridge prompt labels
-  if (currentScene.id === 'hut' || currentScene.id === 'observatory' || currentScene.id === 'aero' || currentScene.id === 'cyber') {
+  if (currentScene.id === 'hut' || currentScene.id === 'observatory' || currentScene.id === 'aero' || currentScene.id === 'cyber' || currentScene.id === 'home') {
     for (const p of currentScene.portals) {
       const px = Math.round(
         (p.col + p.w / 2) * TILE_SIZE -
@@ -2437,13 +3137,161 @@ function render() {
     }
   }
 
-  // 3. Y-SORTED ENTITIES (Player + NPCs + Arcade Cabinets)
+  // Cabin floor rugs & edit-mode cursor
+  let homePlacedSolid = [];
+  if (currentScene.id === 'home') {
+    const rs = getRoomState();
+    const byId = new Map(FURNITURE_CATALOG.map((i) => [i.id, i]));
+    for (const item of rs.placed) {
+      const meta = byId.get(item.id);
+      if (meta && !meta.solid) {
+        drawFurniture(
+          ctx,
+          Math.round(item.col * TILE_SIZE - camX),
+          Math.round(item.row * TILE_SIZE - camY),
+          TILE_SIZE,
+          item.id,
+          animClock
+        );
+      } else if (meta) {
+        homePlacedSolid.push(item);
+      }
+    }
+    if (roomEditMode && hoverTile) {
+      const valid = roomEraseMode || isValidPlacementTile(hoverTile.col, hoverTile.row);
+      const hx = Math.round(hoverTile.col * TILE_SIZE - camX);
+      const hy = Math.round(hoverTile.row * TILE_SIZE - camY);
+      ctx.save();
+      ctx.fillStyle = valid ? 'rgba(34, 197, 94, 0.25)' : 'rgba(239, 68, 68, 0.28)';
+      ctx.strokeStyle = valid ? '#4ade80' : '#f87171';
+      ctx.lineWidth = 2;
+      ctx.fillRect(hx, hy, TILE_SIZE, TILE_SIZE);
+      ctx.strokeRect(hx + 1, hy + 1, TILE_SIZE - 2, TILE_SIZE - 2);
+      ctx.restore();
+    }
+  }
+
+  // Trail particles under entities
+  updateAndDrawTrails(ctx, playerTrailParticles, 0, camX, camY);
+
+  // 3. Y-SORTED ENTITIES (Player + Pet + Remote Friends + Furniture + NPCs + Arcade Cabinets)
+  const localRpg = getRpgState();
   const entities = [
     {
       y: player.y + player.height,
-      draw: () => player.draw(ctx, camX, camY)
+      draw: () => {
+        const px = Math.round(player.x - camX);
+        const py = Math.round(player.y - camY);
+        player.draw(ctx, camX, camY);
+        drawSkinOverlay(ctx, px + 4, py + 8, player.width - 8, player.height - 10, localRpg.equipped.skin, animClock);
+        drawHat(ctx, px + player.width / 2, py + 12, localRpg.equipped.hat, animClock);
+        if (localChatBubble.timer > 0 && localChatBubble.text) {
+          ctx.font = '600 11px Inter, sans-serif';
+          const btw = ctx.measureText(localChatBubble.text).width;
+          const bpw = btw + 14;
+          const bpx = px + player.width / 2 - bpw / 2;
+          const bpy = py - 24;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+          drawRoundRect(bpx, bpy, bpw, 19, 8);
+          ctx.fill();
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(localChatBubble.text, px + player.width / 2, bpy + 9.5);
+        }
+      }
     }
   ];
+
+  if (localRpg.equipped.pet && localRpg.equipped.pet !== 'none') {
+    entities.push({
+      y: petFollower.y + 12,
+      draw: () => {
+        drawPetCompanion(
+          ctx,
+          Math.round(petFollower.x - camX),
+          Math.round(petFollower.y - camY),
+          localRpg.equipped.pet,
+          animClock,
+          player.dir !== 'left'
+        );
+      }
+    });
+  }
+
+  for (const item of homePlacedSolid) {
+    entities.push({
+      y: item.row * TILE_SIZE + TILE_SIZE,
+      draw: () => {
+        drawFurniture(
+          ctx,
+          Math.round(item.col * TILE_SIZE - camX),
+          Math.round(item.row * TILE_SIZE - camY),
+          TILE_SIZE,
+          item.id,
+          animClock
+        );
+      }
+    });
+  }
+
+  // Remote Co-op / Virtual Friends in this scene
+  for (const peer of mp.getPeersInScene(currentScene.id)) {
+    entities.push({
+      y: peer.y + 60,
+      draw: () => {
+        const rx = Math.round(peer.x - camX);
+        const ry = Math.round(peer.y - camY);
+        const facing = atlas.player[peer.facing] ? peer.facing : 'down';
+        const frameIdx = peer.moving ? Math.floor(peer.walkFrame || 0) % 4 : 0;
+        const img = atlas.player[facing]?.[frameIdx];
+        if (img) ctx.drawImage(img, rx, ry, TILE_SIZE, 60);
+        drawSkinOverlay(ctx, rx + 4, ry + 8, TILE_SIZE - 8, 50, peer.skin, animClock);
+        drawHat(ctx, rx + TILE_SIZE / 2, ry + 12, peer.hat, animClock);
+        if (peer.pet && peer.pet !== 'none') {
+          drawPetCompanion(ctx, rx - 14, ry + 42, peer.pet, animClock, facing !== 'left');
+        }
+
+        // Nameplate pill
+        const label = peer.isVirtual ? `🤖 ${peer.name}` : peer.name;
+        ctx.font = '700 10px Inter, sans-serif';
+        const tw = ctx.measureText(label).width;
+        const pw = tw + 12;
+        const nx = rx + TILE_SIZE / 2 - pw / 2;
+        const ny = ry - 16;
+        ctx.fillStyle = peer.isVirtual ? 'rgba(6, 78, 59, 0.88)' : 'rgba(15, 23, 42, 0.88)';
+        drawRoundRect(nx, ny, pw, 16, 5);
+        ctx.fill();
+        ctx.strokeStyle = peer.isVirtual ? '#4ade80' : '#38bdf8';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, rx + TILE_SIZE / 2, ny + 8.5);
+
+        // Chat / Emote bubble
+        if (peer.chatBubble) {
+          ctx.font = '600 11px Inter, sans-serif';
+          const btw = ctx.measureText(peer.chatBubble).width;
+          const bpw = btw + 14;
+          const bpx = rx + TILE_SIZE / 2 - bpw / 2;
+          const bpy = ny - 22;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+          drawRoundRect(bpx, bpy, bpw, 19, 8);
+          ctx.fill();
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.fillText(peer.chatBubble, rx + TILE_SIZE / 2, bpy + 9.5);
+        }
+      }
+    });
+  }
 
   const catFrame = Math.floor(animClock * 2.5) % 2;
   currentScene.npcs.forEach((npc, idx) => {

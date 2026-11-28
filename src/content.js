@@ -208,6 +208,11 @@ export const PAGES = {
             <h3>Cyberpunk District (Neon Sector 2077)</h3>
             <p>Opened the Far-East Cyber Gate to a rain-slicked synthwave metropolis with Neon Synth Club (NEON CYBER RUNNER), 3 cyber minigame kiosks (Netrunner Breach, Hovercar Drift, Rooftop Drone Zap), Neon UI Overclock mode, Vex &amp; Zero 好感度 profiles, and the 7th music track Neon Overdrive.</p>
           </div>
+          <div class="project-card">
+            <span class="project-tag">Phase 9 • Co-op, RPG &amp; Studio</span>
+            <h3>Multiplayer, Cabin Builder &amp; Pixel DAW</h3>
+            <p>Added zero-backend WebRTC Co-op rooms (plus offline Virtual Friend), persistent RPG coins/shop (Skins, Hats, Trails, Pets), 10 Quests, Japanese 絆MAX epilogues, customizable My Cabin Room Builder (14 furniture items), World Atlas drawer, and 16×8 Pixel Beat Painter DAW.</p>
+          </div>
         </div>
         <div class="devlog-warp-row">
           <button type="button" class="primary-btn devlog-warp-btn" data-warp="hut">🕹️ Warp to Arcade Hut</button>
@@ -215,6 +220,7 @@ export const PAGES = {
           <button type="button" class="primary-btn devlog-warp-btn" data-warp="observatory">🔭 Warp to Sky Observatory</button>
           <button type="button" class="primary-btn devlog-warp-btn" data-warp="aero">🫧 Warp to Frutiger Aero</button>
           <button type="button" class="primary-btn devlog-warp-btn" data-warp="cyber">⚡ Warp to Cyberpunk District</button>
+          <button type="button" class="primary-btn devlog-warp-btn" data-warp="home">🏠 Warp to My Cabin</button>
         </div>
       </div>
       <div id="devlog-panel-lore" class="hidden">
